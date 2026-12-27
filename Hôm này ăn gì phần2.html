@@ -1,0 +1,2995 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hôm nay ăn gì &amp; 3 phút reset đầu</title>
+  <!-- Google Fonts tiếng Việt sắc nét -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet" />
+  <!-- Thư viện tạo mã QR thật -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+
+  <style>
+    :root {
+      --bg: #FAF6EE;
+      --card: #FFFDF8;
+      --border: #E7DECE;
+      --olive: #5E7347;
+      --olive-dark: #3F4F2F;
+      --olive-soft: #EBF0E4;
+      --terracotta: #D66841;
+      --terracotta-soft: #FCEEE7;
+      --text: #3E3228;
+      --text-sub: #6F6053;
+      --warn-bg: #FFF7DF;
+      --warn-border: #E8C568;
+      --warn-text: #7A5810;
+      --ok-bg: #EAF4EA;
+      --ok-border: #A8CFA8;
+      --ok-text: #2F5C30;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-pill: 999px;
+      --shadow-sm: 0 3px 12px rgba(62, 50, 40, 0.05);
+      --shadow-md: 0 10px 26px rgba(62, 50, 40, 0.08);
+      --font-body: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+      --font-head: 'Quicksand', 'Be Vietnam Pro', system-ui, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      color: var(--text);
+      background-color: #F2ECE0;
+      background-image: radial-gradient(rgba(94, 115, 71, 0.13) 1px, transparent 1px);
+      background-size: 20px 20px;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      background: var(--bg);
+      min-height: 100vh;
+      padding-bottom: 94px;
+      box-shadow: 0 16px 48px rgba(62, 50, 40, 0.08);
+    }
+
+    @media (min-width: 740px) {
+      .app {
+        margin: 18px auto 32px;
+        border-radius: 28px;
+        border: 1px solid var(--border);
+        min-height: calc(100vh - 50px);
+        padding-bottom: 34px;
+      }
+    }
+
+    h1, h2, h3, h4, .font-head {
+      font-family: var(--font-head);
+      margin: 0;
+    }
+
+    p { margin: 0; line-height: 1.55; }
+
+    button {
+      font-family: var(--font-body);
+      color: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      transition: transform 0.12s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    button:active { transform: scale(0.97); }
+
+    .container { padding: 0 16px; }
+    .section { padding-top: 26px; scroll-margin-top: 68px; }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 1.24rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-family: var(--font-head);
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: var(--olive-soft);
+      color: var(--olive-dark);
+    }
+
+    .badge-warm {
+      background: var(--terracotta-soft);
+      color: var(--terracotta);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ========== TOAST ========== */
+    .toast-wrap {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 300;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: calc(100% - 32px);
+      max-width: 420px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: #3E3228;
+      color: #FFFDF8;
+      padding: 11px 16px;
+      border-radius: 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: 0 10px 24px rgba(62, 50, 40, 0.24);
+      text-align: center;
+      opacity: 0;
+      transform: translateY(-10px);
+      animation: toastIn 0.24s ease forwards;
+    }
+    .toast.out { animation: toastOut 0.24s ease forwards; }
+    @keyframes toastIn { to { opacity: 1; transform: translateY(0); } }
+    @keyframes toastOut { to { opacity: 0; transform: translateY(-10px); } }
+
+    /* ========== STICKY NAV PILLS ========== */
+    .nav-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(250, 246, 238, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
+      display: flex;
+      justify-content: flex-start;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    @media (min-width: 560px) {
+      .nav-bar { justify-content: center; }
+    }
+    .nav-bar::-webkit-scrollbar { display: none; }
+
+    .nav-pill {
+      text-decoration: none;
+      color: var(--text-sub);
+      font-family: var(--font-head);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 8px 13px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+    .nav-pill.active, .nav-pill:hover {
+      background: var(--olive);
+      color: #FFFDF8;
+    }
+
+    @media (max-width: 739px) {
+      .nav-bar {
+        position: fixed;
+        top: auto;
+        bottom: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: calc(100% - 16px);
+        max-width: 520px;
+        border-radius: var(--radius-pill);
+        border: 1px solid var(--border);
+        box-shadow: 0 10px 28px rgba(62, 50, 40, 0.16);
+        padding: 6px 8px;
+      }
+      .nav-pill { padding: 9px 11px; font-size: 0.76rem; }
+    }
+
+    /* ========== BUTTONS & INPUTS ========== */
+    .btn-primary {
+      min-height: 46px;
+      padding: 10px 22px;
+      border-radius: var(--radius-pill);
+      background: var(--olive);
+      color: #FFFDF8;
+      font-family: var(--font-head);
+      font-size: 0.94rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      box-shadow: 0 6px 16px rgba(94, 115, 71, 0.26);
+    }
+    .btn-primary:hover { background: var(--olive-dark); }
+
+    .btn-terracotta {
+      min-height: 46px;
+      padding: 10px 20px;
+      border-radius: var(--radius-pill);
+      background: var(--terracotta);
+      color: #FFFDF8;
+      font-family: var(--font-head);
+      font-size: 0.92rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      box-shadow: 0 5px 14px rgba(214, 104, 65, 0.26);
+    }
+
+    .btn-outline {
+      min-height: 44px;
+      padding: 9px 16px;
+      border-radius: var(--radius-pill);
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      font-family: var(--font-head);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-outline:hover { border-color: var(--olive); color: var(--olive-dark); }
+
+    .btn-soft {
+      min-height: 40px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-sub);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-soft:hover { border-color: var(--olive); color: var(--olive-dark); }
+
+    .input-text, .select-box, .textarea-note {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-family: var(--font-body);
+      font-size: 0.88rem;
+      color: var(--text);
+      outline: none;
+    }
+    .input-text:focus, .select-box:focus, .textarea-note:focus {
+      border-color: var(--olive);
+      background: var(--card);
+    }
+    .textarea-note { min-height: 82px; resize: vertical; }
+
+    /* ========== 1. HEADER & MÈO MỠ ========== */
+    .hero { padding: 18px 16px 8px; text-align: center; }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .ai-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background: #F4EFE3;
+      border: 1px solid var(--border);
+      font-size: 0.73rem;
+      color: var(--text-sub);
+    }
+
+    .hero h1 {
+      font-size: clamp(1.5rem, 5vw, 1.98rem);
+      font-weight: 700;
+      line-height: 1.24;
+      color: var(--text);
+    }
+    .hero h1 span { color: var(--olive); }
+
+    .hero-sub {
+      margin-top: 5px;
+      font-size: 0.92rem;
+      color: var(--text-sub);
+    }
+
+    .cat-card {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .cat-layout {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+    }
+    @media (min-width: 540px) {
+      .cat-layout {
+        flex-direction: row;
+        justify-content: center;
+        text-align: left;
+        gap: 18px;
+      }
+    }
+
+    .cat-stage {
+      position: relative;
+      width: 160px;
+      height: 160px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      animation: catBreathe 3.8s ease-in-out infinite;
+    }
+    .cat-stage.squish { animation: catSquish 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+    @keyframes catBreathe {
+      0%, 100% { transform: translateY(0) scale(1, 1); }
+      50% { transform: translateY(-4px) scale(1.015, 0.985); }
+    }
+    @keyframes catSquish {
+      0% { transform: scale(1, 1); }
+      30% { transform: scale(1.1, 0.88) translateY(6px); }
+      65% { transform: scale(0.95, 1.07) translateY(-8px); }
+      100% { transform: scale(1, 1); }
+    }
+    .cat-eyelid { transform-origin: center 74px; animation: catBlink 4.6s infinite; }
+    @keyframes catBlink {
+      0%, 91%, 97%, 100% { transform: scaleY(0); }
+      94% { transform: scaleY(1); }
+    }
+    .float-deco { animation: floatUp 2.6s ease-in-out infinite; }
+    .float-deco.d2 { animation-delay: 1.1s; }
+    @keyframes floatUp {
+      0% { opacity: 0; transform: translateY(4px) scale(0.85); }
+      40% { opacity: 1; }
+      100% { opacity: 0; transform: translateY(-14px) scale(1.1); }
+    }
+
+    .cat-custom-img {
+      width: 146px;
+      height: 146px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid #FFFDF8;
+      box-shadow: 0 10px 22px rgba(62, 50, 40, 0.14);
+      display: none;
+    }
+
+    .cat-info {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .speech-bubble {
+      background: var(--bg);
+      border: 1.5px solid var(--olive-soft);
+      border-radius: 16px;
+      padding: 11px 14px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    .speech-bubble strong {
+      display: inline-block;
+      font-family: var(--font-head);
+      font-size: 0.74rem;
+      color: var(--olive-dark);
+      background: var(--olive-soft);
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 4px;
+    }
+
+    .mood-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+    @media (min-width: 540px) {
+      .mood-pills { justify-content: flex-start; }
+    }
+
+    .mood-pill {
+      min-height: 44px;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      font-family: var(--font-head);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+    .mood-pill.active {
+      background: var(--olive);
+      border-color: var(--olive);
+      color: #FFFDF8;
+      box-shadow: 0 4px 12px rgba(94, 115, 71, 0.25);
+    }
+
+    .cat-upload-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      width: 100%;
+    }
+
+    /* ========== 2. TRUNG TÂM ÂM NHẠC 3 PHÚT ========== */
+    .music-card {
+      background: linear-gradient(170deg, #FFFDF8 0%, #F5EFE3 100%);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 16px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .preset-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .preset-btn {
+      min-height: 44px;
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      font-family: var(--font-head);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+    .preset-btn.active {
+      background: var(--olive-soft);
+      border-color: var(--olive);
+      color: var(--olive-dark);
+    }
+
+    .timer-ring-wrap {
+      position: relative;
+      width: 176px;
+      height: 176px;
+      margin: 0 auto 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .timer-ring-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+    .timer-display {
+      font-family: var(--font-head);
+      font-size: 2.35rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      line-height: 1;
+    }
+    .breath-cue {
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--olive-dark);
+      min-height: 24px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #E7DECE;
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      margin: 12px 0 16px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--olive) 0%, var(--terracotta) 100%);
+      border-radius: var(--radius-pill);
+      transition: width 0.35s linear;
+    }
+
+    .timer-controls {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .master-vol-row {
+      margin-top: 16px;
+      padding: 10px 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+    .master-vol-row input[type="range"], .channel-slider {
+      flex: 1;
+      accent-color: var(--olive);
+      cursor: pointer;
+    }
+
+    .channels-grid {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 460px) {
+      .channels-grid { grid-template-columns: 1fr; }
+    }
+
+    .channel-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .channel-card.active {
+      border-color: var(--olive);
+      background: var(--olive-soft);
+    }
+    .channel-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .channel-name {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-head);
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+    .dot-pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #CFC5B7;
+      display: inline-block;
+    }
+    .channel-card.active .dot-pulse {
+      background: var(--olive);
+      animation: pulseDot 1.3s ease-in-out infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: 0.55; }
+    }
+    .channel-toggle {
+      min-height: 36px;
+      padding: 5px 13px;
+      border-radius: var(--radius-pill);
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+    }
+    .channel-card.active .channel-toggle {
+      background: var(--olive);
+      border-color: var(--olive);
+      color: #FFFDF8;
+    }
+    .channel-vol-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: var(--text-sub);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ========== 3. CHỌN MÓN & HÌNH SVG ========== */
+    .dish-art-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #EFE7D8;
+      border: 1px solid var(--border);
+      cursor: zoom-in;
+    }
+    .dish-art-frame svg, .dish-art-frame img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+    .steam-anim {
+      animation: steamRise 3s ease-in-out infinite;
+    }
+    .steam-anim.s2 { animation-delay: 0.9s; }
+    @keyframes steamRise {
+      0% { opacity: 0; transform: translateY(3px); }
+      45% { opacity: 0.65; }
+      100% { opacity: 0; transform: translateY(-9px); }
+    }
+
+    .mood-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    @media (min-width: 560px) {
+      .mood-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .dish-mood-btn {
+      min-height: 46px;
+      padding: 8px 10px;
+      border-radius: 14px;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      font-family: var(--font-head);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      box-shadow: var(--shadow-sm);
+    }
+    .dish-mood-btn.active {
+      background: var(--olive);
+      border-color: var(--olive);
+      color: #FFFDF8;
+    }
+
+    .filter-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin: 10px 0 6px;
+    }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 0.79rem;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+    .chip.active {
+      background: var(--olive);
+      border-color: var(--olive);
+      color: #FFFDF8;
+    }
+
+    /* Featured Card */
+    .featured-card {
+      margin-top: 14px;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-md);
+    }
+    .featured-top {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    @media (min-width: 580px) {
+      .featured-top {
+        flex-direction: row;
+        align-items: flex-start;
+      }
+      .featured-media { width: 46%; flex-shrink: 0; }
+      .featured-body { flex: 1; }
+    }
+    .featured-photo-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .featured-title {
+      font-size: 1.32rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .featured-price {
+      font-family: var(--font-head);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--terracotta);
+      background: var(--terracotta-soft);
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+    }
+
+    .ing-list {
+      margin: 12px 0 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ing-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .ing-item.have { opacity: 0.68; text-decoration: line-through; background: var(--olive-soft); }
+    .ing-left { display: flex; align-items: center; gap: 8px; }
+    .ing-left input { accent-color: var(--olive); width: 17px; height: 17px; }
+
+    /* Compact Cards Grid */
+    .compact-grid {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    @media (min-width: 580px) {
+      .compact-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .compact-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .compact-card.selected {
+      border-color: var(--olive);
+      box-shadow: 0 0 0 2px rgba(94, 115, 71, 0.2);
+    }
+    .compact-card.spinning {
+      border-color: var(--terracotta);
+      transform: scale(1.02);
+      box-shadow: 0 0 0 3px rgba(214, 104, 65, 0.28);
+    }
+    .compact-body {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+    .compact-name {
+      font-family: var(--font-head);
+      font-size: 0.9rem;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--text);
+    }
+    .compact-price {
+      font-family: var(--font-head);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--terracotta);
+    }
+    .compact-actions {
+      display: flex;
+      gap: 5px;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+    .mini-btn {
+      flex: 1;
+      min-height: 36px;
+      padding: 4px 6px;
+      border-radius: 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+    }
+    .mini-btn.olive {
+      background: var(--olive-soft);
+      border-color: #C7D4B6;
+      color: var(--olive-dark);
+    }
+
+    /* ========== 4. MENU TỔNG (#menu-tong) ========== */
+    .menu-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .menu-controls-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .view-toggle {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 3px;
+    }
+    .view-btn {
+      min-height: 36px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+    .view-btn.active {
+      background: var(--olive);
+      color: #FFFDF8;
+    }
+
+    .menu-group-header {
+      font-family: var(--font-head);
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--olive-dark);
+      padding: 10px 4px 6px;
+      margin-top: 10px;
+      border-bottom: 2px solid var(--olive-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .menu-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 12px 6px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .menu-row:last-child { border-bottom: none; }
+
+    .menu-thumb {
+      width: 64px;
+      height: 64px;
+      border-radius: 14px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: #EFE7D8;
+      cursor: zoom-in;
+    }
+    .menu-thumb svg, .menu-thumb img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .menu-info { flex: 1; min-width: 0; }
+    .menu-title-line {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .menu-num {
+      font-family: var(--font-head);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--olive);
+      flex-shrink: 0;
+    }
+    .menu-name {
+      font-family: var(--font-head);
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .menu-dots {
+      flex: 1;
+      border-bottom: 1.5px dotted #CFC4B2;
+      min-width: 16px;
+      margin: 0 2px;
+      position: relative;
+      top: -3px;
+    }
+    .menu-price {
+      font-family: var(--font-head);
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--terracotta);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .menu-sub {
+      font-size: 0.78rem;
+      color: var(--text-sub);
+      margin-top: 3px;
+      line-height: 1.4;
+    }
+    .menu-row-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .menu-gallery {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 8px;
+    }
+    @media (min-width: 580px) {
+      .menu-gallery { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .menu-summary-box {
+      margin-top: 14px;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 13px 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
+    }
+    @media (max-width: 440px) {
+      .menu-summary-box { grid-template-columns: 1fr; text-align: left; }
+    }
+    .summary-stat strong {
+      display: block;
+      font-family: var(--font-head);
+      font-size: 0.98rem;
+      color: var(--olive-dark);
+    }
+    .summary-stat span { font-size: 0.74rem; color: var(--text-sub); }
+
+    /* ========== 5. CHECKLIST RESET 3 PHÚT ========== */
+    .check-list { display: flex; flex-direction: column; gap: 9px; margin-top: 12px; }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      cursor: pointer;
+    }
+    .check-item.done { background: var(--olive-soft); border-color: #C4D2B8; }
+    .check-item input[type="checkbox"] {
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: 2px solid #BFB5A6;
+      background: #FFFDF8;
+      flex-shrink: 0;
+      display: grid;
+      place-content: center;
+      margin-top: 2px;
+    }
+    .check-item input[type="checkbox"]::before {
+      content: "✓";
+      color: #FFFDF8;
+      font-size: 0.85rem;
+      font-weight: 800;
+      transform: scale(0);
+      transition: transform 0.14s ease;
+    }
+    .check-item input[type="checkbox"]:checked { background: var(--olive); border-color: var(--olive); }
+    .check-item input[type="checkbox"]:checked::before { transform: scale(1); }
+    .check-item.done .check-title, .check-item.done .check-desc { text-decoration: line-through; opacity: 0.72; }
+    .check-title {
+      font-family: var(--font-head);
+      font-size: 0.94rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .check-desc { font-size: 0.8rem; color: var(--text-sub); margin-top: 2px; }
+    .done-banner {
+      display: none;
+      margin-top: 12px;
+      background: var(--ok-bg);
+      border: 1.5px solid var(--ok-border);
+      color: var(--ok-text);
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-align: center;
+    }
+    .done-banner.show { display: block; }
+
+    /* ========== 6. MÃ QR ========== */
+    .qr-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .qr-box {
+      background: #FFFFFF;
+      padding: 18px;
+      border-radius: 18px;
+      border: 1.5px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 216px;
+      min-height: 216px;
+    }
+    .env-alert {
+      width: 100%;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      border: 1.5px solid var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+    .env-alert.ok {
+      border-color: var(--ok-border);
+      background: var(--ok-bg);
+      color: var(--ok-text);
+    }
+    .qr-btn-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; width: 100%; }
+
+    /* ========== MODAL CHI TIẾT MÓN ========== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(62, 50, 40, 0.56);
+      backdrop-filter: blur(4px);
+      z-index: 250;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-dialog {
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--card);
+      border-radius: 24px;
+      border: 1px solid var(--border);
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(62, 50, 40, 0.28);
+      position: relative;
+    }
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 1.1rem;
+      font-weight: 700;
+      z-index: 2;
+    }
+
+    /* ========== RANK & HISTORY ========== */
+    .rank-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+    .rank-row:last-child { border-bottom: none; }
+    .history-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 0.8rem;
+    }
+
+    .footer {
+      padding: 24px 16px 14px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-sub);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .confirm-inline {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      background: var(--terracotta-soft);
+      border: 1px solid #EBC0AC;
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      color: var(--text);
+    }
+    .confirm-inline.show { display: inline-flex; }
+  </style>
+</head>
+<body>
+  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+  <div class="app">
+    <!-- Thanh điều hướng nhanh -->
+    <nav class="nav-bar" aria-label="Điều hướng nhanh">
+      <a href="#meo-mo" class="nav-pill active" data-sec="meo-mo">Mèo Mỡ</a>
+      <a href="#nhac-reset" class="nav-pill" data-sec="nhac-reset">Nhạc 3p</a>
+      <a href="#chon-mon" class="nav-pill" data-sec="chon-mon">Chọn món</a>
+      <a href="#menu-tong" class="nav-pill" data-sec="menu-tong">Menu tổng</a>
+      <a href="#reset-dau" class="nav-pill" data-sec="reset-dau">Reset đầu</a>
+      <a href="#ma-qr" class="nav-pill" data-sec="ma-qr">Mã QR</a>
+    </nav>
+
+    <!-- =====================================
+         PHẦN 1: HEADER & MÈO MỠ TƯƠNG TÁC
+         ===================================== -->
+    <header class="hero" id="meo-mo">
+      <div class="hero-top">
+        <span class="badge">🐾 Góc nghỉ ấm áp</span>
+        <button type="button" class="btn-outline" id="shareHeaderBtn" style="min-height:40px; padding:6px 13px; font-size:0.78rem;">🔗 Chia sẻ</button>
+      </div>
+
+      <h1>Hôm nay ăn gì &amp; <span>3 phút reset đầu</span></h1>
+      <p class="hero-sub">Góc nghỉ ngắn, chọn món ngon &amp; nạp lại năng lượng cùng Mèo Mỡ</p>
+      <div class="ai-note">✨ Hình món là minh họa SVG &amp; giá tham khảo — bạn có thể đổi ảnh thật/sửa giá trước khi nộp</div>
+
+      <div class="cat-card">
+        <div class="cat-layout">
+          <div class="cat-stage" id="catStage" role="button" tabindex="0" aria-label="Chạm vào Mèo Mỡ để đổi lời thoại">
+            <img id="catCustomImg" class="cat-custom-img" alt="Ảnh Mèo Mỡ tùy chỉnh" />
+            <svg id="catSvg" viewBox="0 0 200 200" width="160" height="160" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <radialGradient id="furGrad" cx="42%" cy="28%" r="70%">
+                  <stop offset="0%" stop-color="#FFF4DA" />
+                  <stop offset="60%" stop-color="#F2C382" />
+                  <stop offset="100%" stop-color="#D89852" />
+                </radialGradient>
+                <radialGradient id="bellyGrad" cx="50%" cy="35%" r="65%">
+                  <stop offset="0%" stop-color="#FFFDF8" />
+                  <stop offset="100%" stop-color="#F2E2C4" />
+                </radialGradient>
+                <linearGradient id="apronGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#708762" />
+                  <stop offset="100%" stop-color="#3F4F2F" />
+                </linearGradient>
+                <filter id="catSoftShadow" x="-15%" y="-15%" width="130%" height="130%">
+                  <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#3E3228" flood-opacity="0.14" />
+                </filter>
+              </defs>
+              <ellipse cx="100" cy="180" rx="52" ry="10" fill="#3E3228" opacity="0.14" />
+              <path d="M144 150 C172 146, 174 118, 158 112" fill="none" stroke="#DF9F56" stroke-width="14" stroke-linecap="round" />
+              <g filter="url(#catSoftShadow)">
+                <ellipse cx="100" cy="138" rx="48" ry="38" fill="url(#furGrad)" />
+                <ellipse cx="100" cy="142" rx="34" ry="25" fill="url(#bellyGrad)" />
+              </g>
+              <g filter="url(#catSoftShadow)">
+                <path d="M76 112 C82 96, 118 96, 124 112" fill="none" stroke="#3F4F2F" stroke-width="6" stroke-linecap="round" />
+                <path d="M54 134 C74 142, 126 142, 146 134" fill="none" stroke="#3F4F2F" stroke-width="6" stroke-linecap="round" />
+                <path d="M74 111 L126 111 L135 168 C135 174, 130 177, 123 177 L77 177 C70 177, 65 174, 65 168 Z" fill="url(#apronGrad)" />
+                <rect x="83" y="139" width="34" height="24" rx="7" fill="#4D5F3D" stroke="#8DA378" stroke-width="1.4" />
+                <path d="M96 155 C95 148, 102 144, 106 145 C106 150, 102 155, 96 155 Z" fill="#D9E7CE" />
+                <path d="M96 155 L103 148" stroke="#5E7347" stroke-width="1.2" stroke-linecap="round" />
+              </g>
+              <ellipse cx="56" cy="134" rx="11" ry="9" fill="url(#furGrad)" transform="rotate(-15 56 134)" />
+              <ellipse cx="144" cy="134" rx="11" ry="9" fill="url(#furGrad)" transform="rotate(15 144 134)" />
+              <ellipse cx="80" cy="175" rx="13" ry="7.5" fill="#EBB46B" />
+              <ellipse cx="120" cy="175" rx="13" ry="7.5" fill="#EBB46B" />
+              <g filter="url(#catSoftShadow)">
+                <path d="M54 58 L48 24 C47 18, 55 15, 61 20 L84 40 Z" fill="url(#furGrad)" />
+                <path d="M58 53 L54 30 C54 27, 58 26, 61 29 L75 41 Z" fill="#F29B92" />
+                <path d="M146 58 L152 24 C153 18, 145 15, 139 20 L116 40 Z" fill="url(#furGrad)" />
+                <path d="M142 53 L146 30 C146 27, 142 26, 139 29 L125 41 Z" fill="#F29B92" />
+                <ellipse cx="100" cy="74" rx="56" ry="44" fill="url(#furGrad)" />
+                <ellipse cx="86" cy="44" rx="22" ry="8" fill="#FFFFFF" opacity="0.34" transform="rotate(-10 86 44)" />
+              </g>
+              <path d="M100 32 L100 44" stroke="#C57D39" stroke-width="4" stroke-linecap="round" opacity="0.7" />
+              <path d="M89 35 L91 44" stroke="#C57D39" stroke-width="3.2" stroke-linecap="round" opacity="0.6" />
+              <path d="M111 35 L109 44" stroke="#C57D39" stroke-width="3.2" stroke-linecap="round" opacity="0.6" />
+              <ellipse cx="67" cy="85" rx="12" ry="7" fill="#F29086" opacity="0.55" />
+              <ellipse cx="133" cy="85" rx="12" ry="7" fill="#F29086" opacity="0.55" />
+
+              <!-- Biểu cảm 1: Vui -->
+              <g id="faceHappy">
+                <circle cx="77" cy="74" r="8.5" fill="#2E241C" />
+                <circle cx="80" cy="71" r="2.9" fill="#FFFFFF" />
+                <circle cx="123" cy="74" r="8.5" fill="#2E241C" />
+                <circle cx="126" cy="71" r="2.9" fill="#FFFFFF" />
+                <rect class="cat-eyelid" x="66" y="64" width="22" height="20" rx="10" fill="#F0BC76" />
+                <rect class="cat-eyelid" x="112" y="64" width="22" height="20" rx="10" fill="#F0BC76" />
+                <path d="M92 90 Q96 95 100 89 Q104 95 108 90" fill="none" stroke="#4D3726" stroke-width="2.5" stroke-linecap="round" />
+              </g>
+              <!-- Biểu cảm 2: No nê -->
+              <g id="faceFull" style="display:none;">
+                <path d="M68 75 Q77 67 86 75" fill="none" stroke="#3E3228" stroke-width="3.2" stroke-linecap="round" />
+                <path d="M114 75 Q123 67 132 75" fill="none" stroke="#3E3228" stroke-width="3.2" stroke-linecap="round" />
+                <path d="M92 90 Q100 97 108 90" fill="none" stroke="#4D3726" stroke-width="2.5" stroke-linecap="round" />
+                <text class="float-deco" x="148" y="42" font-size="16" fill="#D66841">♥</text>
+                <text class="float-deco d2" x="34" y="48" font-size="14" fill="#E6A93B">✦</text>
+              </g>
+              <!-- Biểu cảm 3: Buồn ngủ -->
+              <g id="faceSleepy" style="display:none;">
+                <path d="M68 75 Q77 80 86 75" fill="none" stroke="#3E3228" stroke-width="3" stroke-linecap="round" />
+                <path d="M114 75 Q123 80 132 75" fill="none" stroke="#3E3228" stroke-width="3" stroke-linecap="round" />
+                <circle cx="100" cy="91" r="3.4" fill="#6F4C3A" />
+                <text class="float-deco" x="144" y="44" font-family="Quicksand, sans-serif" font-weight="700" font-size="16" fill="#5E7347">z</text>
+                <text class="float-deco d2" x="156" y="28" font-family="Quicksand, sans-serif" font-weight="700" font-size="20" fill="#5E7347">Z</text>
+              </g>
+
+              <path d="M96 82 Q100 80 104 82 Q100 87 96 82 Z" fill="#E37C74" />
+              <path d="M52 79 Q40 77 35 79" stroke="#8F6945" stroke-width="1.8" stroke-linecap="round" fill="none" />
+              <path d="M52 85 Q41 86 36 89" stroke="#8F6945" stroke-width="1.8" stroke-linecap="round" fill="none" />
+              <path d="M148 79 Q160 77 165 79" stroke="#8F6945" stroke-width="1.8" stroke-linecap="round" fill="none" />
+              <path d="M148 85 Q159 86 164 89" stroke="#8F6945" stroke-width="1.8" stroke-linecap="round" fill="none" />
+            </svg>
+          </div>
+
+          <div class="cat-info">
+            <div class="speech-bubble" aria-live="polite">
+              <strong>Mèo Mỡ • Chạm để nghe thoại mới</strong>
+              <p id="catSpeech">Chào bạn! Hôm nay ăn gì ngon và nghỉ 3 phút thật êm cùng Mỡ nha.</p>
+            </div>
+            <div class="mood-pills" role="group" aria-label="Biểu cảm Mèo Mỡ">
+              <button type="button" class="mood-pill active" data-cat-mood="happy">😊 Vui</button>
+              <button type="button" class="mood-pill" data-cat-mood="full">😋 No nê</button>
+              <button type="button" class="mood-pill" data-cat-mood="sleepy">😴 Buồn ngủ</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="cat-upload-row">
+          <button type="button" class="btn-soft" id="uploadCatPhotoBtn">📷 Tải ảnh Mèo Mỡ riêng</button>
+          <button type="button" class="btn-soft" id="resetCatPhotoBtn" style="display:none;">↩ Về Mèo Mỡ mặc định</button>
+          <input type="file" id="catPhotoInput" accept="image/*" hidden />
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- =====================================
+           PHẦN 2: TRUNG TÂM ÂM NHẠC NGHỈ 3 PHÚT
+           ===================================== -->
+      <section class="section" id="nhac-reset">
+        <div class="section-head">
+          <h2 class="section-title">🎧 Trung tâm âm nhạc nghỉ 3 phút</h2>
+          <span class="badge">Web Audio API</span>
+        </div>
+
+        <div class="music-card">
+          <div class="preset-row" role="group" aria-label="Chọn thời lượng nghỉ">
+            <button type="button" class="preset-btn" data-min="1">1 phút</button>
+            <button type="button" class="preset-btn active" data-min="3">3 phút</button>
+            <button type="button" class="preset-btn" data-min="5">5 phút</button>
+          </div>
+
+          <div class="timer-ring-wrap">
+            <svg class="timer-ring-svg" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="52" fill="none" stroke="#E7DECE" stroke-width="8" />
+              <circle id="timerRingCircle" cx="60" cy="60" r="52" fill="none" stroke="#5E7347" stroke-width="8" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="0" />
+            </svg>
+            <div class="timer-display" id="timerDisplay">03:00</div>
+          </div>
+
+          <div class="breath-cue" id="breathCue">Hít vào 4s · Giữ 2s · Thở ra 4s</div>
+
+          <div class="progress-track">
+            <div class="progress-fill" id="timerProgress"></div>
+          </div>
+
+          <div class="timer-controls">
+            <button type="button" class="btn-primary" id="playPauseBtn">▶ Bắt đầu</button>
+            <button type="button" class="btn-outline" id="resetTimerBtn">↺ Đặt lại</button>
+            <button type="button" class="btn-soft" id="testBellBtn" style="min-height:46px; padding:0 14px;">🔔 Thử chuông</button>
+          </div>
+
+          <div class="master-vol-row">
+            <span>🔊 Âm lượng tổng</span>
+            <input type="range" id="masterVolSlider" min="0" max="100" value="75" aria-label="Âm lượng tổng" />
+            <span id="masterVolLabel" style="min-width:36px; text-align:right;">75%</span>
+          </div>
+
+          <div class="channels-grid">
+            <div class="channel-card" data-channel="rain">
+              <div class="channel-top">
+                <div class="channel-name"><span class="dot-pulse"></span> 🌧️ Mưa rơi</div>
+                <button type="button" class="channel-toggle" data-toggle-ch="rain">Bật</button>
+              </div>
+              <div class="channel-vol-wrap">
+                <input type="range" class="channel-slider" data-vol-ch="rain" min="0" max="100" value="55" />
+                <span id="volLabel-rain">55%</span>
+              </div>
+            </div>
+
+            <div class="channel-card" data-channel="stream">
+              <div class="channel-top">
+                <div class="channel-name"><span class="dot-pulse"></span> 🌊 Suối / biển</div>
+                <button type="button" class="channel-toggle" data-toggle-ch="stream">Bật</button>
+              </div>
+              <div class="channel-vol-wrap">
+                <input type="range" class="channel-slider" data-vol-ch="stream" min="0" max="100" value="50" />
+                <span id="volLabel-stream">50%</span>
+              </div>
+            </div>
+
+            <div class="channel-card" data-channel="lofi">
+              <div class="channel-top">
+                <div class="channel-name"><span class="dot-pulse"></span> ☕ Quán cà phê lo-fi</div>
+                <button type="button" class="channel-toggle" data-toggle-ch="lofi">Bật</button>
+              </div>
+              <div class="channel-vol-wrap">
+                <input type="range" class="channel-slider" data-vol-ch="lofi" min="0" max="100" value="65" />
+                <span id="volLabel-lofi">65%</span>
+              </div>
+            </div>
+
+            <div class="channel-card" data-channel="breeze">
+              <div class="channel-top">
+                <div class="channel-name"><span class="dot-pulse"></span> 🍃 Tiếng gió nhẹ</div>
+                <button type="button" class="channel-toggle" data-toggle-ch="breeze">Bật</button>
+              </div>
+              <div class="channel-vol-wrap">
+                <input type="range" class="channel-slider" data-vol-ch="breeze" min="0" max="100" value="45" />
+                <span id="volLabel-breeze">45%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================
+           PHẦN 3: HÔM NAY ĂN GÌ (CÓ HÌNH TỪNG MÓN)
+           ===================================== -->
+      <section class="section" id="chon-mon">
+        <div class="section-head">
+          <h2 class="section-title">🍚 Hôm nay ăn gì</h2>
+          <span class="badge badge-warm" id="filteredCountBadge">12 món</span>
+        </div>
+
+        <!-- 4 nút tâm trạng nhanh -->
+        <div class="mood-grid" id="dishMoodGrid">
+          <button type="button" class="dish-mood-btn active" data-dmood="budget35">💸 Ví mỏng 35k</button>
+          <button type="button" class="dish-mood-btn" data-dmood="lazy">😴 Đói lười</button>
+          <button type="button" class="dish-mood-btn" data-dmood="overload">🧠 Não quá tải</button>
+          <button type="button" class="dish-mood-btn" data-dmood="change">🌈 Đổi gió</button>
+        </div>
+
+        <div class="card">
+          <div class="filter-label">Lọc theo ngân sách</div>
+          <div class="chip-row" id="budgetFilters">
+            <button type="button" class="chip active" data-budget="all">Tất cả</button>
+            <button type="button" class="chip" data-budget="low">≤ 35k</button>
+            <button type="button" class="chip" data-budget="mid">36k–50k</button>
+          </div>
+
+          <div class="filter-label">Lọc theo loại món</div>
+          <div class="chip-row" id="typeFilters">
+            <button type="button" class="chip active" data-type="all">Tất cả</button>
+            <button type="button" class="chip" data-type="com">Cơm</button>
+            <button type="button" class="chip" data-type="bunmi">Bún - Mì - Cháo</button>
+            <button type="button" class="chip" data-type="nhanh">Nhanh - Nhẹ</button>
+          </div>
+
+          <div style="margin-top:12px;">
+            <button type="button" class="btn-terracotta" id="spinBtn" style="width:100%;">🎲 Quay ngẫu nhiên chọn món giúp mình!</button>
+          </div>
+        </div>
+
+        <!-- Thẻ món đang chọn (Featured Card) -->
+        <div class="featured-card" id="featuredCard"></div>
+        <input type="file" id="dishPhotoInput" accept="image/*" hidden />
+
+        <!-- Lưới thẻ món đã lọc (compact cards có hình riêng) -->
+        <div class="compact-grid" id="compactGrid"></div>
+
+        <!-- Bảng xếp hạng & gửi bình chọn -->
+        <div class="card" style="margin-top:14px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+            <h3 style="font-size:1.05rem;">🏆 Top 3 món nhiều vote nhất</h3>
+            <button type="button" class="btn-soft" id="askResetVotesBtn" style="min-height:34px;">Đặt lại vote</button>
+          </div>
+          <div class="confirm-inline" id="confirmResetVotesBox" style="margin-bottom:8px;">
+            <span>Đặt lại toàn bộ số phiếu về mặc định?</span>
+            <button type="button" class="btn-terracotta" id="confirmResetVotesBtn" style="min-height:32px; padding:4px 10px; font-size:0.76rem;">Đồng ý</button>
+            <button type="button" class="btn-soft" id="cancelResetVotesBtn" style="min-height:32px; padding:4px 10px;">Hủy</button>
+          </div>
+          <div id="top3Leaderboard"></div>
+
+          <div style="margin-top:12px; padding-top:12px; border-top:1px dashed var(--border);">
+            <input type="text" class="input-text" id="voterNameInput" placeholder="Tên hoặc biệt danh của bạn (không bắt buộc)" style="margin-bottom:8px;" />
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn-primary" id="submitVoteBtn" style="flex:1;">🗳️ Gửi bình chọn</button>
+              <button type="button" class="btn-outline" id="copyVoteBtn">📋 Sao chép kết quả</button>
+            </div>
+          </div>
+
+          <div style="margin-top:12px; padding-top:12px; border-top:1px dashed var(--border);">
+            <h4 style="font-size:0.88rem; margin-bottom:6px;">🕒 Lịch sử bình chọn gần đây</h4>
+            <div id="voteHistoryList" style="display:flex; flex-direction:column; gap:6px;"></div>
+          </div>
+        </div>
+
+        <!-- Ghi chú nhanh -->
+        <div class="card" style="margin-top:14px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+            <h3 style="font-size:1.05rem;">📝 Ghi chú nhanh</h3>
+            <span id="noteSavedStatus" style="font-size:0.75rem; color:var(--olive-dark); font-weight:600;">Đã lưu tự động</span>
+          </div>
+          <div class="chip-row" style="margin-bottom:8px;">
+            <button type="button" class="chip" data-note-tag="Ít cay">Ít cay</button>
+            <button type="button" class="chip" data-note-tag="Không hành">Không hành</button>
+            <button type="button" class="chip" data-note-tag="Mua thêm trứng">Mua thêm trứng</button>
+            <button type="button" class="chip" data-note-tag="Ít đá">Ít đá</button>
+          </div>
+          <textarea class="textarea-note" id="quickNoteInput" placeholder="Ghi chú nhanh: ít cay, không hành, mua thêm trứng..."></textarea>
+        </div>
+      </section>
+
+      <!-- =====================================
+           PHẦN 4: MENU TỔNG — TRỌN BỘ 12 MÓN
+           ===================================== -->
+      <section class="section" id="menu-tong">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">📋 Menu tổng (12 món)</h2>
+            <p style="font-size:0.8rem; color:var(--text-sub); margin-top:2px;" id="menuMetaText">Đang hiện 12 món · Khoảng giá 25k – 45k</p>
+          </div>
+          <button type="button" class="btn-outline" id="copyFullMenuBtn" style="min-height:40px; padding:6px 13px; font-size:0.8rem;">📋 Sao chép thực đơn</button>
+        </div>
+
+        <div class="card">
+          <div class="menu-toolbar">
+            <input type="search" class="input-text" id="menuSearchInput" placeholder="🔎 Tìm tên món, nguyên liệu hoặc combo (gõ có/không dấu)..." />
+            <div class="menu-controls-row">
+              <select class="select-box" id="menuSortSelect" style="flex:1; min-width:160px;" aria-label="Sắp xếp thực đơn">
+                <option value="group">Sắp xếp: Theo nhóm thực đơn</option>
+                <option value="price_asc">Sắp xếp: Giá thấp → cao</option>
+                <option value="votes_desc">Sắp xếp: Nhiều vote nhất</option>
+                <option value="prep_asc">Sắp xếp: Nấu/chuẩn bị nhanh</option>
+              </select>
+              <div class="view-toggle" role="group" aria-label="Chế độ xem Menu tổng">
+                <button type="button" class="view-btn active" data-menu-view="table">Bảng thực đơn</button>
+                <button type="button" class="view-btn" data-menu-view="gallery">Lưới hình ảnh</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="menuContentArea"></div>
+
+          <div class="menu-summary-box" id="menuSummaryBox"></div>
+          <p style="font-size:0.75rem; color:var(--text-sub); text-align:center; margin-top:10px; font-style:italic;">
+            Giá chỉ mang tính tham khảo tại thời điểm tạo mẫu — hãy kiểm lại giá thực tế trước khi chốt.
+          </p>
+        </div>
+      </section>
+
+      <!-- =====================================
+           PHẦN 5: 3 PHÚT RESET ĐẦU
+           ===================================== -->
+      <section class="section" id="reset-dau">
+        <div class="section-head">
+          <h2 class="section-title">🌿 3 phút reset đầu</h2>
+          <span class="badge" id="resetCountBadge">0/6 bước</span>
+        </div>
+
+        <div class="card">
+          <div class="progress-track" style="margin-top:0; margin-bottom:8px;">
+            <div class="progress-fill" id="resetProgressFill"></div>
+          </div>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <span id="resetStatusText" style="font-size:0.84rem; font-weight:600; color:var(--olive-dark);">Hoàn thành 0% (0/6 bước)</span>
+            <button type="button" class="btn-soft" id="resetChecklistBtn">↺ Đặt lại checklist</button>
+          </div>
+          <div class="check-list" id="resetChecklist"></div>
+          <div class="done-banner" id="resetDoneBanner">
+            🎉 Bạn đã hoàn thành trọn vẹn 6/6 bước reset đầu! Chúc bạn ăn ngon &amp; tinh thần nhẹ tênh 🐾
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================
+           PHẦN 6: MÃ QR THẬT & CẢNH BÁO MÔI TRƯỜNG
+           ===================================== -->
+      <section class="section" id="ma-qr">
+        <div class="section-head">
+          <h2 class="section-title">📱 Mã QR chia sẻ</h2>
+          <span class="badge">qrcode.js</span>
+        </div>
+
+        <div class="card">
+          <div class="qr-wrap">
+            <div class="env-alert" id="envAlertBox"></div>
+            <div class="qr-box" id="qrContainer" aria-label="Mã QR truy cập trang web"></div>
+            <div style="width:100%; display:flex; flex-direction:column; gap:8px;">
+              <label for="qrUrlInput" style="font-size:0.8rem; font-weight:700; color:var(--text-sub);">URL hiển thị trong mã QR</label>
+              <input type="text" class="input-text" id="qrUrlInput" placeholder="https://ten-mien-cua-ban.netlify.app" />
+              <div class="qr-btn-row">
+                <button type="button" class="btn-primary" id="updateQrBtn" style="min-height:42px; padding:8px 16px; font-size:0.86rem;">Tạo lại QR</button>
+                <button type="button" class="btn-outline" id="useCurrentUrlBtn" style="min-height:42px; padding:8px 13px; font-size:0.82rem;">Dùng URL hiện tại</button>
+                <button type="button" class="btn-outline" id="copyQrLinkBtn" style="min-height:42px; padding:8px 13px; font-size:0.82rem;">📋 Sao chép liên kết</button>
+                <button type="button" class="btn-soft" id="downloadQrBtn" style="min-height:42px; padding:8px 13px;">⬇ Tải ảnh QR (.png)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p style="max-width:540px;">
+        Trang web đơn tệp <strong>Hôm nay ăn gì &amp; 3 phút reset đầu</strong> — hoạt động mượt cả khi offline hoặc mở từ <code>file://</code>.
+      </p>
+      <button type="button" class="btn-soft" id="showResetAllBtn">🗑 Xóa toàn bộ dữ liệu đã lưu</button>
+      <div class="confirm-inline" id="confirmResetAllBox">
+        <span>Chắc chắn xóa toàn bộ dữ liệu cục bộ?</span>
+        <button type="button" class="btn-terracotta" id="confirmResetAllBtn" style="min-height:32px; padding:4px 12px; font-size:0.78rem;">Xác nhận</button>
+        <button type="button" class="btn-soft" id="cancelResetAllBtn" style="min-height:32px; padding:4px 10px;">Hủy</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- MODAL XEM CHI TIẾT MÓN -->
+  <div class="modal-backdrop" id="dishModal" role="dialog" aria-modal="true" aria-labelledby="modalDishTitle">
+    <div class="modal-dialog">
+      <button type="button" class="modal-close" id="closeModalBtn" aria-label="Đóng">×</button>
+      <div id="modalDishContent"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ===========================
+         TIỆN ÍCH CHUNG & LOCALSTORAGE
+         =========================== */
+      const K = {
+        catMood: 'mm3_cat_mood',
+        catPhoto: 'mm3_cat_photo',
+        audioVols: 'mm3_audio_vols',
+        masterVol: 'mm3_master_vol',
+        votes: 'mm3_votes',
+        voteHistory: 'mm3_vote_history',
+        quickNote: 'mm3_quick_note',
+        resetChecks: 'mm3_reset_checks',
+        ingChecks: 'mm3_ing_checks',
+        dishPhotos: 'mm3_dish_photos',
+        menuView: 'mm3_menu_view',
+        qrCustomUrl: 'mm3_qr_url'
+      };
+
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw !== null ? JSON.parse(raw) : fallback;
+        } catch (e) { return fallback; }
+      }
+      function saveJSON(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+          return true;
+        } catch (e) { return false; }
+      }
+
+      function showToast(msg) {
+        const wrap = document.getElementById('toastWrap');
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = msg;
+        wrap.appendChild(el);
+        setTimeout(() => {
+          el.classList.add('out');
+          setTimeout(() => el.remove(), 260);
+        }, 2400);
+      }
+
+      function copyText(text, okMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(okMsg || 'Đã sao chép!')).catch(() => fallbackCopy(text, okMsg));
+        } else {
+          fallbackCopy(text, okMsg);
+        }
+      }
+      function fallbackCopy(text, okMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast(okMsg || 'Đã sao chép!'); } catch (e) { showToast('Không thể sao chép tự động.'); }
+        ta.remove();
+      }
+
+      function formatVND(n) { return n.toLocaleString('vi-VN') + 'đ'; }
+      function removeVN(str) {
+        return (str || '').toLowerCase()
+          .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+          .replace(/đ/g, 'd').replace(/Đ/g, 'd');
+      }
+
+      /* ===========================
+         DỮ LIỆU 12 MÓN ĂN VIỆT
+         =========================== */
+      const DISHES = [
+        {
+          id: 'com-trung-ca-chua', num: '01', name: 'Cơm trứng cà chua', price: 35000, prepMin: 12,
+          group: 'com', groupLabel: 'Cơm nóng chắc bụng', budget: 'low', mood: 'budget35', tag: 'Bestseller',
+          desc: 'Cơm trắng tơi nóng quyện trứng chiên mềm vàng và sốt cà chua đỏ cam mọng nước.',
+          combo: 'Trà đá chanh mát + canh rong biển nhỏ',
+          ingredients: [
+            { name: '2 trứng gà ta', price: 10000 },
+            { name: '2 trái cà chua chín', price: 8000 },
+            { name: '1 chén cơm nóng', price: 7000 },
+            { name: 'Hành lá, nước mắm, tương cà', price: 10000 }
+          ]
+        },
+        {
+          id: 'mi-goi-trung', num: '02', name: 'Mì gói trứng xúc xích rau cải', price: 25000, prepMin: 7,
+          group: 'bunmi', groupLabel: 'Bún · Mì · Cháo ấm bụng', budget: 'low', mood: 'lazy', tag: 'Siêu nhanh',
+          desc: 'Sợi mì vàng dai vừa tới, trứng ốp lòng đào bóng loáng, xúc xích cắt hoa và cải ngọt xanh mướt.',
+          combo: 'Trà tắc hoặc sữa đậu nành mát',
+          ingredients: [
+            { name: '1 gói mì hảo vị', price: 5000 },
+            { name: '1 trứng gà', price: 5000 },
+            { name: '1 cây xúc xích + cải ngọt', price: 15000 }
+          ]
+        },
+        {
+          id: 'banh-mi-op-la', num: '03', name: 'Bánh mì ốp la pate', price: 25000, prepMin: 5,
+          group: 'nhanh', groupLabel: 'Nhanh gọn & Nhẹ nhàng', budget: 'low', mood: 'lazy', tag: 'Gọn nhẹ',
+          desc: 'Ổ bánh mì vỏ giòn rụm, nhân pate béo thơm, trứng ốp lòng đào kèm dưa leo và ngò rí.',
+          combo: 'Cà phê sữa đá hoặc sữa tươi ít đường',
+          ingredients: [
+            { name: '1 ổ bánh mì giòn', price: 5000 },
+            { name: 'Pate gan + bơ', price: 10000 },
+            { name: '1 trứng ốp + dưa leo ngò', price: 10000 }
+          ]
+        },
+        {
+          id: 'chao-suon-quay', num: '04', name: 'Cháo sườn quẩy nóng', price: 30000, prepMin: 10,
+          group: 'bunmi', groupLabel: 'Bún · Mì · Cháo ấm bụng', budget: 'low', mood: 'overload', tag: 'Êm bụng',
+          desc: 'Cháo mịn ấm nóng trong tô đất nung, rắc ruốc tơi, hành phi thơm và 2 thanh quẩy giòn.',
+          combo: 'Trà gừng ấm hoặc sữa chua uống',
+          ingredients: [
+            { name: 'Cháo sườn ninh nhừ', price: 20000 },
+            { name: 'Ruốc/chà bông + hành phi', price: 5000 },
+            { name: '2 thanh quẩy giòn', price: 5000 }
+          ]
+        },
+        {
+          id: 'dau-hu-sot-ca', num: '05', name: 'Đậu hũ sốt cà chua cơm nóng', price: 30000, prepMin: 15,
+          group: 'com', groupLabel: 'Cơm nóng chắc bụng', budget: 'low', mood: 'budget35', tag: 'Thanh đạm',
+          desc: 'Đậu hũ chiên vàng phồng vuông vắn thấm đẫm sốt cà chua đỏ sánh lấp lánh, ăn cùng cơm nóng.',
+          combo: 'Canh bí xanh hoặc trà đá',
+          ingredients: [
+            { name: '2 miếng đậu hũ trắng', price: 10000 },
+            { name: '2 quả cà chua chín', price: 8000 },
+            { name: 'Cơm nóng + hành lá gia vị', price: 12000 }
+          ]
+        },
+        {
+          id: 'goi-cuon-tom-thit', num: '06', name: 'Gỏi cuốn tôm thịt chấm tương', price: 35000, prepMin: 10,
+          group: 'nhanh', groupLabel: 'Nhanh gọn & Nhẹ nhàng', budget: 'low', mood: 'overload', tag: 'Healthy',
+          desc: '3 cuốn bánh tráng trong mờ lộ rõ tôm hồng, bún trắng, lá hẹ xanh chấm tương đậu phộng béo.',
+          combo: 'Nước ép cam tươi ít đường',
+          ingredients: [
+            { name: 'Bánh tráng + bún tươi', price: 8000 },
+            { name: 'Tôm luộc + thịt ba chỉ', price: 19000 },
+            { name: 'Xà lách, hẹ, tương đậu phộng', price: 8000 }
+          ]
+        },
+        {
+          id: 'hu-tieu-hai-san', num: '07', name: 'Miến / Hủ tiếu gõ hải sản', price: 35000, prepMin: 12,
+          group: 'bunmi', groupLabel: 'Bún · Mì · Cháo ấm bụng', budget: 'low', mood: 'change', tag: 'Nước trong',
+          desc: 'Tô hủ tiếu nước dùng trong ngọt thanh, tôm hồng, trứng cút, chả cá và hành hẹ xanh thơm.',
+          combo: 'Trà đá chanh + quất tươi',
+          ingredients: [
+            { name: 'Hủ tiếu / miến dai', price: 8000 },
+            { name: 'Tôm, chả cá, 2 trứng cút', price: 20000 },
+            { name: 'Nước dùng, hành hẹ, giá', price: 7000 }
+          ]
+        },
+        {
+          id: 'com-rang-dua-bo', num: '08', name: 'Cơm rang dưa bò', price: 40000, prepMin: 15,
+          group: 'com', groupLabel: 'Cơm nóng chắc bụng', budget: 'mid', mood: 'change', tag: 'Đậm vị',
+          desc: 'Cơm chiên tơi hạt vàng ươm quyện trứng vụn, thịt bò xào bóng sốt và dưa cải muối chua dịu.',
+          combo: 'Canh cải ngọt + trà chanh',
+          ingredients: [
+            { name: 'Cơm nguội tơi + 1 trứng', price: 12000 },
+            { name: 'Thịt bò xào tỏi', price: 20000 },
+            { name: 'Dưa cải muối + cà chua', price: 8000 }
+          ]
+        },
+        {
+          id: 'pho-ga-la-chanh', num: '09', name: 'Phở gà lá chanh', price: 40000, prepMin: 14,
+          group: 'bunmi', groupLabel: 'Bún · Mì · Cháo ấm bụng', budget: 'mid', mood: 'overload', tag: 'Thơm ấm',
+          desc: 'Nước dùng gà vàng óng dịu nhẹ, thịt gà xé da vàng bóng, lá chanh thái chỉ thơm nức.',
+          combo: 'Trà nóng hoặc trà đá ít ngọt',
+          ingredients: [
+            { name: 'Bánh phở tươi', price: 8000 },
+            { name: 'Thịt gà xé + nước dùng', price: 25000 },
+            { name: 'Lá chanh, hành tây, chanh tươi', price: 7000 }
+          ]
+        },
+        {
+          id: 'com-suon-nuong', num: '10', name: 'Cơm sườn nướng', price: 45000, prepMin: 15,
+          group: 'com', groupLabel: 'Cơm nóng chắc bụng', budget: 'mid', mood: 'change', tag: 'No lâu',
+          desc: 'Miếng sườn cốt lết nướng nâu cánh gián bóng sốt mật ong, kèm đồ chua và nước mắm ớt.',
+          combo: 'Canh chua / canh khổ qua + trà tắc',
+          ingredients: [
+            { name: 'Cơm tấm trắng tơi', price: 8000 },
+            { name: 'Sườn cốt lết nướng mật ong', price: 29000 },
+            { name: 'Dưa leo, cà chua, đồ chua', price: 8000 }
+          ]
+        },
+        {
+          id: 'bun-thit-nuong', num: '11', name: 'Bún thịt nướng', price: 45000, prepMin: 12,
+          group: 'bunmi', groupLabel: 'Bún · Mì · Cháo ấm bụng', budget: 'mid', mood: 'change', tag: 'Tươi mát',
+          desc: 'Bún tươi, xà lách giòn, thịt nướng thơm lừng rắc đậu phộng rang, mỡ hành và đồ chua.',
+          combo: 'Nước sâm lạnh hoặc sữa đậu nành',
+          ingredients: [
+            { name: 'Bún tươi + rau sống', price: 10000 },
+            { name: 'Thịt nướng sả', price: 27000 },
+            { name: 'Đậu phộng, mỡ hành, nước mắm', price: 8000 }
+          ]
+        },
+        {
+          id: 'com-ga-xoi-mo', num: '12', name: 'Cơm gà xối mỡ', price: 45000, prepMin: 15,
+          group: 'com', groupLabel: 'Cơm nóng chắc bụng', budget: 'mid', mood: 'lazy', tag: 'Giòn rụm',
+          desc: 'Cơm rang đỏ cam nhạt đi kèm đùi gà góc tư da vàng nâu giòn rụm và tương ớt đậm đà.',
+          combo: 'Canh cải xanh + trà đào mát',
+          ingredients: [
+            { name: 'Cơm rang vàng cam', price: 10000 },
+            { name: 'Đùi gà góc tư xối mỡ', price: 28000 },
+            { name: 'Xà lách, dưa leo, tương ớt', price: 7000 }
+          ]
+        }
+      ];
+
+      /* ===========================
+         HÀM VẼ 12 HÌNH SVG ĐỘC BẢN (ID DUY NHẤT)
+         =========================== */
+      let svgCounter = 0;
+
+      function getDishSvgMarkup(dishId) {
+        const uid = `d_${dishId}_${++svgCounter}`;
+        const bgWrap = (inner) => `
+          <svg viewBox="0 0 240 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minh họa món ăn">
+            <defs>
+              <linearGradient id="${uid}_bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#F7F0E3"/>
+                <stop offset="100%" stop-color="#E6DAC4"/>
+              </linearGradient>
+              <filter id="${uid}_sh" x="-15%" y="-15%" width="130%" height="130%">
+                <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#3E3228" flood-opacity="0.16"/>
+              </filter>
+            </defs>
+            <rect width="240" height="180" fill="url(#${uid}_bg)"/>
+            <rect x="0" y="138" width="240" height="42" fill="#DECFAF" opacity="0.55"/>
+            ${inner}
+          </svg>
+        `;
+
+        switch (dishId) {
+          case 'com-trung-ca-chua':
+            return bgWrap(`
+              <defs>
+                <radialGradient id="${uid}_sauce" cx="45%" cy="35%" r="65%"><stop offset="0%" stop-color="#FF9A62"/><stop offset="100%" stop-color="#D64E2C"/></radialGradient>
+                <radialGradient id="${uid}_rice" cx="45%" cy="30%" r="70%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#EDE4D2"/></radialGradient>
+              </defs>
+              <!-- Đũa gỗ -->
+              <line x1="158" y1="30" x2="218" y2="132" stroke="#9B6B43" stroke-width="5" stroke-linecap="round"/>
+              <line x1="170" y1="24" x2="226" y2="124" stroke="#B58357" stroke-width="5" stroke-linecap="round"/>
+              <!-- Tô sứ kem viền olive -->
+              <g filter="url(#${uid}_sh)">
+                <ellipse cx="112" cy="112" rx="76" ry="44" fill="#5E7347"/>
+                <ellipse cx="112" cy="108" rx="72" ry="40" fill="#FFFDF8"/>
+                <ellipse cx="112" cy="104" rx="64" ry="34" fill="url(#${uid}_rice)"/>
+                <!-- Sốt cà chua & trứng xốp -->
+                <path d="M62 104 Q76 74 114 78 Q154 76 164 108 Q144 134 106 130 Q68 128 62 104Z" fill="url(#${uid}_sauce)"/>
+                <ellipse cx="96" cy="96" rx="18" ry="12" fill="#FFD15C"/>
+                <ellipse cx="128" cy="104" rx="16" ry="11" fill="#FFE07D"/>
+                <ellipse cx="110" cy="114" rx="15" ry="9" fill="#FFCA48"/>
+                <!-- Lát cà chua -->
+                <circle cx="80" cy="108" r="10" fill="#E34F35" stroke="#FF8C73" stroke-width="2"/>
+                <circle cx="144" cy="92" r="9" fill="#E34F35" stroke="#FF8C73" stroke-width="2"/>
+                <!-- Hành lá -->
+                <circle cx="102" cy="94" r="2.6" fill="#4D7A32"/><circle cx="118" cy="98" r="2.6" fill="#4D7A32"/>
+                <circle cx="124" cy="112" r="2.4" fill="#4D7A32"/><circle cx="94" cy="112" r="2.4" fill="#4D7A32"/>
+              </g>
+              <path class="steam-anim" d="M90 60 Q85 48 92 38" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+              <path class="steam-anim s2" d="M124 56 Q130 44 122 34" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+            `);
+
+          case 'mi-goi-trung':
+            return bgWrap(`
+              <g filter="url(#${uid}_sh)">
+                <ellipse cx="120" cy="106" rx="76" ry="44" fill="#5E7347"/>
+                <ellipse cx="120" cy="100" rx="68" ry="38" fill="#FFFDF8"/>
+                <ellipse cx="120" cy="98" rx="62" ry="33" fill="#F29F3D"/>
+                <!-- Sợi mì gợn sóng -->
+                <path d="M72 96 Q86 82 100 96 T128 96 T156 96" fill="none" stroke="#FFE07D" stroke-width="5.5" stroke-linecap="round"/>
+                <path d="M76 108 Q92 94 108 108 T140 108 T166 104" fill="none" stroke="#FFD15C" stroke-width="5.5" stroke-linecap="round"/>
+                <!-- Lá cải xanh -->
+                <ellipse cx="86" cy="84" rx="18" ry="11" fill="#5B9E44" transform="rotate(-18 86 84)"/>
+                <ellipse cx="148" cy="114" rx="15" ry="9" fill="#6BB14E" transform="rotate(20 148 114)"/>
+                <!-- Xúc xích cắt hoa -->
+                <circle cx="152" cy="88" r="11" fill="#C95944" stroke="#F0A596" stroke-width="2"/>
+                <circle cx="164" cy="100" r="10" fill="#C95944" stroke="#F0A596" stroke-width="2"/>
+                <!-- Trứng ốp lòng đào -->
+                <ellipse cx="114" cy="94" rx="22" ry="16" fill="#FFFFFF"/>
+                <circle cx="116" cy="93" r="9.5" fill="#FF9B1C"/>
+                <circle cx="113" cy="90" r="2.8" fill="#FFF3C4"/>
+              </g>
+              <path class="steam-anim" d="M100 52 Q95 40 102 30" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+            `);
+
+          case 'banh-mi-op-la':
+            return bgWrap(`
+              <g filter="url(#${uid}_sh)">
+                <ellipse cx="120" cy="114" rx="90" ry="38" fill="#FFFDF8" stroke="#E0D5C2" stroke-width="3"/>
+                <!-- Ổ bánh mì giòn -->
+                <path d="M52 104 C56 66, 184 66, 188 104 C188 128, 52 128, 52 104Z" fill="#DDA051"/>
+                <path d="M62 96 Q90 80 112 96 M116 94 Q142 78 166 94" stroke="#B6762E" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                <!-- Pate & dưa leo -->
+                <ellipse cx="120" cy="104" rx="52" ry="10" fill="#7D5037"/>
+                <circle cx="84" cy="104" r="9" fill="#6BB14E"/><circle cx="152" cy="106" r="9" fill="#6BB14E"/>
+                <!-- Trứng ốp -->
+                <ellipse cx="118" cy="100" rx="24" ry="13" fill="#FFFFFF"/>
+                <circle cx="118" cy="99" r="8.5" fill="#FF9B1C"/>
+                <circle cx="115" cy="96" r="2.4" fill="#FFF3C4"/>
+                <!-- Lát ớt đỏ & ngò -->
+                <circle cx="136" cy="104" r="3" fill="#D93D2B"/>
+                <path d="M98 92 Q104 86 108 92" stroke="#3F7A29" stroke-width="2.5" fill="none"/>
+              </g>
+            `);
+
+          case 'chao-suon-quay':
+            return bgWrap(`
+              <g filter="url(#${uid}_sh)">
+                <!-- Tô đất nung -->
+                <ellipse cx="116" cy="108" rx="74" ry="42" fill="#B5633F"/>
+                <ellipse cx="116" cy="102" rx="66" ry="36" fill="#FAF6EE"/>
+                <ellipse cx="116" cy="100" rx="60" ry="32" fill="#F2EAD9"/>
+                <!-- Vòng cháo & ruốc -->
+                <ellipse cx="116" cy="100" rx="34" ry="16" fill="#DFD1B8" opacity="0.5"/>
+                <ellipse cx="112" cy="98" rx="26" ry="14" fill="#C9884A" opacity="0.88"/>
+                <circle cx="106" cy="96" r="2" fill="#3E3228"/><circle cx="122" cy="100" r="2" fill="#3E3228"/>
+                <circle cx="114" cy="106" r="1.8" fill="#3E3228"/>
+                <!-- 2 thanh quẩy vàng -->
+                <rect x="128" y="64" width="56" height="14" rx="7" fill="#E3A54F" transform="rotate(-18 128 64)"/>
+                <rect x="136" y="76" width="56" height="14" rx="7" fill="#D18E3B" transform="rotate(-18 136 76)"/>
+                <!-- Thìa sứ -->
+                <ellipse cx="70" cy="112" rx="14" ry="8" fill="#FFFFFF" stroke="#DDD2C0" stroke-width="1.5"/>
+                <line x1="60" y1="116" x2="36" y2="132" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/>
+              </g>
+              <path class="steam-anim" d="M106 58 Q100 46 108 36" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+            `);
+
+          case 'dau-hu-sot-ca':
+            return bgWrap(`
+              <g filter="url(#${uid}_sh)">
+                <!-- Chén cơm nhỏ bên cạnh -->
+                <circle cx="188" cy="122" r="28" fill="#5E7347"/>
+                <circle cx="188" cy="119" r="23" fill="#FFFDF8"/>
+                <!-- Đĩa chính -->
+                <ellipse cx="102" cy="108" rx="74" ry="42" fill="#FFFDF8" stroke="#8C6245" stroke-width="4"/>
+                <ellipse cx="102" cy="106" rx="60" ry="32" fill="#E35935"/>
+                <!-- 5 miếng đậu hũ chiên vàng -->
+                <rect x="64" y="88" width="28" height="22" rx="5" fill="#F2C063"/>
+                <rect x="98" y="82" width="28" height="22" rx="5" fill="#F5C970"/>
+                <rect x="122" y="96" width="26" height="20" rx="5" fill="#EDB551"/>
+                <rect x="78" y="106" width="26" height="20" rx="5" fill="#F5C970"/>
+                <rect x="108" y="108" width="24" height="18" rx="5" fill="#EAB04A"/>
+                <!-- Hành lá -->
+                <circle cx="88" cy="96" r="2.6" fill="#467A2E"/><circle cx="114" cy="92" r="2.6" fill="#467A2E"/>
+                <circle cx="104" cy="114" r="2.4" fill="#467A2E"/><circle cx="132" cy="104" r="2.4" fill="#467A2E"/>
+              </g>
+            `);
+
+          case 'goi-cuon-tom-thit':
+            return bgWrap(`
+              <g filter="url(#${uid}_sh)">
+                <!-- Đĩa chữ nhật men trắng xanh -->
+                <rect x="28" y="66" width="168" height="82" rx="18" fill="#FFFDF8" stroke="#89A8A8" stroke-width="4"/>
+                <!-- 3 cuốn gỏi -->
+                <g transform="rotate(-14 78 106)">
+                  <rect x="50" y="86" width="54" height="24" rx="11" fill="#F7F5EE" stroke="#E0DACB" stroke-width="1.5"/>
+                  <ellipse cx="70" cy="98" rx="9" ry="5" fill="#F07B67"/><ellipse cx="86" cy="98" rx="8" ry="5" fill="#6BB14E"/>
+                  <line x1="94" y1="92" x2="116" y2="86" stroke="#4D8A38" stroke-width="3" stroke-linecap="round"/>
+                </g>
+                <g transform="rotate(-14 114 112)">
+                  <rect x="86" y="92" width="54" height="24" rx="11" fill="#F7F5EE" stroke="#E0DACB" stroke-width="1.5"/>
+                  <ellipse cx="106" cy="104" rx="9" ry="5" fill="#F07B67"/><ellipse cx="122" cy="104" rx="8" ry="5" fill="#6BB14E"/>
+                </g>
+                <g transform="rotate(-14 150 100)">
+                  <rect x="122" y="80" width="54" height="24" rx="11" fill="#F7F5EE" stroke="#E0DACB" stroke-width="1.5"/>
+                  <ellipse cx="142" cy="92" rx="9" ry="5" fill="#F07B67"/><ellipse cx="158" cy="92" rx="8" ry="5" fill="#6BB14E"/>
+                </g>
+                <!-- Chén tương đậu phộng -->
+                <circle cx="192" cy="134" r="24" fill="#FFFDF8" stroke="#89A8A8" stroke-width="3"/>
+                <circle cx="192" cy="134" r="18" fill="#8C5230"/>
+                <circle cx="188" cy="130" r="2" fill="#F2D194"/><circle cx="196" cy="136" r="2" fill="#F2D194"/>
+              </g>
+            `);
+
+          case 'hu-tieu-hai-san':
+            return bgWrap(`
+              <g filter="url(#${uid}_sh)">
+                <ellipse cx="120" cy="108" rx="76" ry="44" fill="#8EB5AD"/>
+                <ellipse cx="120" cy="102" rx="68" ry="38" fill="#FFFDF8"/>
+                <ellipse cx="120" cy="100" rx="62" ry="33" fill="#F6E9C8"/>
+                <!-- Sợi hủ tiếu trắng -->
+                <path d="M74 102 Q96 86 118 102 T162 98" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+                <path d="M80 114 Q102 98 126 114 T164 110" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/>
+                <!-- Tôm hồng -->
+                <path d="M88 86 C102 74, 118 78, 116 92" fill="none" stroke="#F07B67" stroke-width="11" stroke-linecap="round"/>
+                <!-- 2 trứng cút -->
+                <circle cx="144" cy="92" r="9" fill="#FFFFFF" stroke="#E8DFD3"/>
+                <circle cx="154" cy="106" r="8.5" fill="#FFFFFF" stroke="#E8DFD3"/>
+                <!-- Chả cá & hành lá -->
+                <ellipse cx="96" cy="112" rx="14" ry="8" fill="#E3C698"/>
+                <circle cx="124" cy="90" r="2.6" fill="#4D8A38"/><circle cx="132" cy="104" r="2.6" fill="#4D8A38"/>
+              </g>
+            `);
+
+          case 'com-rang-dua-bo':
+            return bgWrap(`
+              <g filter="url(#${uid}_sh)">
+                <ellipse cx="120" cy="110" rx="84" ry="44" fill="#FFFDF8" stroke="#DDD2C0" stroke-width="3.5"/>
+                <!-- Đồi cơm rang vàng -->
+                <ellipse cx="118" cy="104" rx="64" ry="34" fill="#F2C96B"/>
+                <!-- Thịt bò xào nâu sẫm -->
+                <ellipse cx="102" cy="96" rx="16" ry="9" fill="#6E412A" transform="rotate(-12 102 96)"/>
+                <ellipse cx="132" cy="106" rx="18" ry="10" fill="#5E3521" transform="rotate(10 132 106)"/>
+                <ellipse cx="120" cy="88" rx="14" ry="8" fill="#7A4930"/>
+                <!-- Dưa cải muối -->
+                <rect x="82" y="108" width="22" height="8" rx="4" fill="#9BB352" transform="rotate(-10 82 108)"/>
+                <rect x="136" y="88" width="20" height="7" rx="3.5" fill="#C4BA4B" transform="rotate(15 136 88)"/>
+                <!-- Cà chua & dưa leo -->
+                <circle cx="58" cy="110" r="10" fill="#E34F35"/>
+                <circle cx="178" cy="112" r="10" fill="#6BB14E"/>
+              </g>
+            `);
+
+          case 'pho-ga-la-chanh':
+            return bgWrap(`
+              <g filter="url(#${uid}_sh)">
+                <ellipse cx="114" cy="108" rx="76" ry="44" fill="#FFFDF8" stroke="#D9D2C5" stroke-width="3"/>
+                <ellipse cx="114" cy="102" rx="66" ry="36" fill="#F7DC8C"/>
+                <!-- Bánh phở -->
+                <path d="M68 104 Q92 90 116 104 T158 100" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+                <!-- Thịt gà xé -->
+                <ellipse cx="98" cy="96" rx="20" ry="10" fill="#F2E2BA" transform="rotate(-10 98 96)"/>
+                <ellipse cx="128" cy="106" rx="18" ry="9" fill="#E5C16E" transform="rotate(12 128 106)"/>
+                <!-- Lá chanh thái chỉ -->
+                <line x1="90" y1="90" x2="108" y2="96" stroke="#3F7A29" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="120" y1="88" x2="136" y2="94" stroke="#3F7A29" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="108" y1="112" x2="124" y2="110" stroke="#3F7A29" stroke-width="2.5" stroke-linecap="round"/>
+                <!-- Miếng chanh tươi bên cạnh -->
+                <path d="M180 128 A18 18 0 0 1 206 112 L196 130Z" fill="#76B348" stroke="#F4FA89" stroke-width="2.5"/>
+              </g>
+              <path class="steam-anim" d="M108 56 Q102 44 110 34" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+            `);
+
+          case 'com-suon-nuong':
+            return bgWrap(`
+              <g filter="url(#${uid}_sh)">
+                <ellipse cx="116" cy="108" rx="84" ry="44" fill="#FFFDF8" stroke="#DDD2C0" stroke-width="3.5"/>
+                <!-- Cơm trắng -->
+                <ellipse cx="96" cy="106" rx="44" ry="26" fill="#FAF6EE" stroke="#EFE8DA" stroke-width="1.5"/>
+                <!-- Miếng sườn cốt lết nướng -->
+                <path d="M104 82 C136 70, 174 82, 168 112 C164 128, 124 134, 108 116 Z" fill="#8C4924"/>
+                <line x1="120" y1="86" x2="152" y2="104" stroke="#4D240E" stroke-width="3.5" stroke-linecap="round"/>
+                <line x1="116" y1="100" x2="144" y2="116" stroke="#4D240E" stroke-width="3.5" stroke-linecap="round"/>
+                <!-- Dưa leo, cà chua, đồ chua -->
+                <circle cx="62" cy="106" r="10" fill="#6BB14E"/>
+                <circle cx="72" cy="124" r="9.5" fill="#E34F35"/>
+                <rect x="84" y="122" width="18" height="6" rx="3" fill="#F2943D"/>
+                <!-- Chén nước mắm ớt -->
+                <circle cx="196" cy="134" r="20" fill="#FFFDF8" stroke="#DDD2C0" stroke-width="2.5"/>
+                <circle cx="196" cy="134" r="14" fill="#D97C29"/>
+              </g>
+            `);
+
+          case 'bun-thit-nuong':
+            return bgWrap(`
+              <g filter="url(#${uid}_sh)">
+                <ellipse cx="116" cy="108" rx="78" ry="44" fill="#FFFDF8" stroke="#D1C7B6" stroke-width="3"/>
+                <ellipse cx="116" cy="104" rx="68" ry="36" fill="#6BA84E"/>
+                <!-- Bún trắng -->
+                <ellipse cx="122" cy="104" rx="50" ry="26" fill="#FFFFFF"/>
+                <!-- Thịt nướng thơm -->
+                <rect x="88" y="88" width="28" height="14" rx="6" fill="#8F4C28" transform="rotate(-12 88 88)"/>
+                <rect x="118" y="96" width="30" height="14" rx="6" fill="#A65A30" transform="rotate(8 118 96)"/>
+                <rect x="98" y="108" width="28" height="13" rx="6" fill="#7D401F" transform="rotate(-6 98 108)"/>
+                <!-- Cà rốt đồ chua & đậu phộng -->
+                <rect x="140" y="84" width="20" height="6" rx="3" fill="#F28D35" transform="rotate(20 140 84)"/>
+                <circle cx="104" cy="96" r="2.8" fill="#E8C266"/><circle cx="128" cy="104" r="2.8" fill="#E8C266"/>
+                <!-- Chén mắm -->
+                <circle cx="194" cy="134" r="20" fill="#FFFDF8" stroke="#D1C7B6" stroke-width="2.5"/>
+                <circle cx="194" cy="134" r="14" fill="#D97C29"/>
+              </g>
+            `);
+
+          case 'com-ga-xoi-mo':
+          default:
+            return bgWrap(`
+              <g filter="url(#${uid}_sh)">
+                <ellipse cx="114" cy="108" rx="84" ry="44" fill="#DCE8E6" stroke="#A6C2BE" stroke-width="3.5"/>
+                <!-- Cơm rang đỏ cam -->
+                <ellipse cx="96" cy="106" rx="46" ry="28" fill="#EBA667"/>
+                <!-- Đùi gà góc tư giòn rụm -->
+                <path d="M108 92 C128 68, 174 74, 172 106 C170 124, 138 130, 114 116 Z" fill="#B55D28"/>
+                <ellipse cx="138" cy="92" rx="18" ry="8" fill="#E38B44" opacity="0.55" transform="rotate(-10 138 92)"/>
+                <!-- Xà lách, dưa leo, cà chua -->
+                <circle cx="60" cy="108" r="11" fill="#6BB14E"/>
+                <circle cx="72" cy="126" r="9" fill="#E34F35"/>
+                <!-- Chén tương ớt -->
+                <circle cx="196" cy="134" r="20" fill="#FFFDF8" stroke="#A6C2BE" stroke-width="2.5"/>
+                <circle cx="196" cy="134" r="14" fill="#C93726"/>
+              </g>
+            `);
+        }
+      }
+
+      /* ===========================
+         TRẠNG THÁI ỨNG DỤNG
+         =========================== */
+      let dishPhotos = loadJSON(K.dishPhotos, {});
+      let votes = loadJSON(K.votes, {
+        'com-trung-ca-chua': 14,
+        'com-suon-nuong': 9,
+        'mi-goi-trung': 7,
+        'pho-ga-la-chanh': 6
+      });
+      let voteHistory = loadJSON(K.voteHistory, []);
+      let ingChecks = loadJSON(K.ingChecks, {});
+      let selectedDishId = 'com-trung-ca-chua';
+      let filterBudget = 'all';
+      let filterType = 'all';
+      let menuViewMode = loadJSON(K.menuView, 'table');
+      let uploadTargetDishId = null;
+
+      function renderDishMedia(dishId) {
+        if (dishPhotos[dishId]) {
+          return `<img src="${dishPhotos[dishId]}" alt="Ảnh món ăn tùy chỉnh" />`;
+        }
+        return getDishSvgMarkup(dishId);
+      }
+
+      /* ===========================
+         PHẦN 1: MÈO MỠ TƯƠNG TÁC
+         =========================== */
+      const CAT_QUOTES = {
+        happy: [
+          'Chào bạn! Hôm nay ăn gì ngon và nghỉ 3 phút thật êm cùng Mỡ nha.',
+          'Bấm “Menu tổng” ở dưới để ngắm hình trọn bộ 12 món nha!',
+          'Uống một ngụm nước mát rồi mỉm cười nhẹ cái nào, bạn làm tốt lắm rồi.'
+        ],
+        full: [
+          'No căng bụng rồi, sướng quá đi thôi! Nghỉ tay chút cho dễ tiêu nhé.',
+          'Bữa nay ngon hết sảy, giờ bật thêm tiếng mưa rơi lo-fi là chuẩn bài.',
+          'Cơm ấm bụng, đầu nhẹ tênh — đúng chuẩn ngày chill của Mèo Mỡ!'
+        ],
+        sleepy: [
+          'Mí mắt hơi nặng rồi nè... nhắm mắt nghe tiếng suối 3 phút nhé.',
+          'Gác màn hình một nhịp, thả lỏng vai và thở chậm cùng Mỡ nào... zZz',
+          'Đừng cố quá nha, nghỉ ngắn 3 phút giúp đầu óc tỉnh táo hơn nhiều đó.'
+        ]
+      };
+      let catMood = loadJSON(K.catMood, 'happy');
+      if (!CAT_QUOTES[catMood]) catMood = 'happy';
+
+      function setCatMood(mood, updateQuote) {
+        catMood = mood;
+        saveJSON(K.catMood, mood);
+        document.getElementById('faceHappy').style.display = mood === 'happy' ? '' : 'none';
+        document.getElementById('faceFull').style.display = mood === 'full' ? '' : 'none';
+        document.getElementById('faceSleepy').style.display = mood === 'sleepy' ? '' : 'none';
+        document.querySelectorAll('.mood-pill').forEach(b => b.classList.toggle('active', b.dataset.catMood === mood));
+        if (updateQuote) {
+          const list = CAT_QUOTES[mood];
+          document.getElementById('catSpeech').textContent = list[Math.floor(Math.random() * list.length)];
+        }
+      }
+      document.querySelectorAll('.mood-pill').forEach(b => b.addEventListener('click', () => setCatMood(b.dataset.catMood, true)));
+      const catStage = document.getElementById('catStage');
+      catStage.addEventListener('click', () => {
+        catStage.classList.remove('squish');
+        void catStage.offsetWidth;
+        catStage.classList.add('squish');
+        const list = CAT_QUOTES[catMood];
+        document.getElementById('catSpeech').textContent = list[Math.floor(Math.random() * list.length)];
+      });
+
+      function applyCatPhoto(dataUrl) {
+        document.getElementById('catCustomImg').style.display = dataUrl ? 'block' : 'none';
+        if (dataUrl) document.getElementById('catCustomImg').src = dataUrl;
+        document.getElementById('catSvg').style.display = dataUrl ? 'none' : 'block';
+        document.getElementById('resetCatPhotoBtn').style.display = dataUrl ? 'inline-flex' : 'none';
+      }
+      applyCatPhoto(loadJSON(K.catPhoto, ''));
+      setCatMood(catMood, false);
+
+      function compressImageFile(file, maxDim, callback) {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+              else { w = Math.round(w * maxDim / h); h = maxDim; }
+            }
+            const c = document.createElement('canvas');
+            c.width = w; c.height = h;
+            c.getContext('2d').drawImage(img, 0, 0, w, h);
+            callback(c.toDataURL('image/jpeg', 0.8));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      document.getElementById('uploadCatPhotoBtn').addEventListener('click', () => document.getElementById('catPhotoInput').click());
+      document.getElementById('catPhotoInput').addEventListener('change', (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        compressImageFile(f, 420, (dataUrl) => {
+          if (saveJSON(K.catPhoto, dataUrl)) { applyCatPhoto(dataUrl); showToast('Đã lưu ảnh Mèo Mỡ riêng!'); }
+          else showToast('Ảnh hơi lớn, không lưu được.');
+        });
+        e.target.value = '';
+      });
+      document.getElementById('resetCatPhotoBtn').addEventListener('click', () => {
+        try { localStorage.removeItem(K.catPhoto); } catch (e) {}
+        applyCatPhoto(''); showToast('Đã về Mèo Mỡ mặc định.');
+      });
+      document.getElementById('shareHeaderBtn').addEventListener('click', () => {
+        const url = window.location.href;
+        if (navigator.share) navigator.share({ title: 'Hôm nay ăn gì & 3 phút reset đầu', url }).catch(() => {});
+        else copyText(url, 'Đã sao chép liên kết!');
+      });
+
+      /* ===========================
+         PHẦN 2: ĐỒNG HỒ & 4 KÊNH AUDIO
+         =========================== */
+      let totalSeconds = 180, remainingSeconds = 180, timerRunning = false, timerId = null;
+      const RING_CIRC = 326.73;
+      let audioCtx = null, masterGain = null;
+      const channelActive = { rain: false, stream: false, lofi: false, breeze: false };
+      const channelNodes = {};
+      let lofiInterval = null, lofiIdx = 0;
+
+      const savedVols = loadJSON(K.audioVols, { rain: 55, stream: 50, lofi: 65, breeze: 45 });
+      const savedMasterVol = loadJSON(K.masterVol, 75);
+      document.getElementById('masterVolSlider').value = savedMasterVol;
+      document.getElementById('masterVolLabel').textContent = savedMasterVol + '%';
+      ['rain', 'stream', 'lofi', 'breeze'].forEach(ch => {
+        const v = savedVols[ch] !== undefined ? savedVols[ch] : 50;
+        document.querySelector(`[data-vol-ch="${ch}"]`).value = v;
+        document.getElementById(`volLabel-${ch}`).textContent = v + '%';
+      });
+
+      function ensureAudioCtx() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) { showToast('Trình duyệt không hỗ trợ Web Audio API.'); return null; }
+          audioCtx = new AC();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = (parseInt(document.getElementById('masterVolSlider').value, 10) / 100) * 0.9;
+          masterGain.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+      }
+
+      function makeNoiseBuffer(ctx, brown) {
+        const size = ctx.sampleRate * 3;
+        const buf = ctx.createBuffer(1, size, ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        let last = 0;
+        for (let i = 0; i < size; i++) {
+          const w = Math.random() * 2 - 1;
+          if (brown) { d[i] = (last + 0.02 * w) / 1.02; last = d[i]; d[i] *= 3.0; }
+          else { d[i] = (last + 0.08 * w) / 1.08; last = d[i]; d[i] *= 1.8; }
+        }
+        return buf;
+      }
+
+      function buildChannel(ch) {
+        const ctx = ensureAudioCtx();
+        if (!ctx || channelNodes[ch]) return;
+        const g = ctx.createGain(); g.gain.value = 0; g.connect(masterGain);
+        if (ch === 'rain') {
+          const s = ctx.createBufferSource(); s.buffer = makeNoiseBuffer(ctx, false); s.loop = true;
+          const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 950; bp.Q.value = 0.7;
+          s.connect(bp); bp.connect(g); s.start(); channelNodes.rain = { gain: g };
+        } else if (ch === 'stream') {
+          const s = ctx.createBufferSource(); s.buffer = makeNoiseBuffer(ctx, true); s.loop = true;
+          const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 500;
+          const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 0.14; lg.gain.value = 240;
+          lfo.connect(lg); lg.connect(lp.frequency); s.connect(lp); lp.connect(g); s.start(); lfo.start();
+          channelNodes.stream = { gain: g };
+        } else if (ch === 'breeze') {
+          const s = ctx.createBufferSource(); s.buffer = makeNoiseBuffer(ctx, false); s.loop = true;
+          const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 450; bp.Q.value = 1.6;
+          const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 0.09; lg.gain.value = 210;
+          lfo.connect(lg); lg.connect(bp.frequency); s.connect(bp); bp.connect(g); s.start(); lfo.start();
+          channelNodes.breeze = { gain: g };
+        } else if (ch === 'lofi') {
+          const size = ctx.sampleRate * 2;
+          const buf = ctx.createBuffer(1, size, ctx.sampleRate);
+          const d = buf.getChannelData(0);
+          for (let i = 0; i < size; i++) d[i] = Math.random() > 0.999 ? (Math.random() * 0.4 - 0.2) : (Math.random() * 2 - 1) * 0.008;
+          const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true;
+          const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1800;
+          s.connect(bp); bp.connect(g); s.start(); channelNodes.lofi = { gain: g };
+        }
+      }
+
+      const CHORDS = [[261.63,329.63,392,493.88],[220,261.63,329.63,392],[293.66,349.23,440,523.25],[196,246.94,293.66,349.23]];
+      function triggerLofi() {
+        if (!audioCtx || !channelActive.lofi || !channelNodes.lofi) return;
+        const now = audioCtx.currentTime, c = CHORDS[lofiIdx++ % CHORDS.length];
+        c.forEach((f, i) => {
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain(), lp = audioCtx.createBiquadFilter();
+          o.type = 'triangle'; o.frequency.setValueAtTime(f, now + i * 0.05);
+          lp.type = 'lowpass'; lp.frequency.value = 860;
+          g.gain.setValueAtTime(0.0001, now + i * 0.05);
+          g.gain.exponentialRampToValueAtTime(0.11, now + i * 0.05 + 0.14);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 3.1);
+          o.connect(lp); lp.connect(g); g.connect(channelNodes.lofi.gain);
+          o.start(now + i * 0.05); o.stop(now + 3.3);
+        });
+      }
+
+      function updateChGain(ch) {
+        if (!channelNodes[ch] || !audioCtx) return;
+        const val = parseInt(document.querySelector(`[data-vol-ch="${ch}"]`).value, 10) / 100;
+        channelNodes[ch].gain.gain.setTargetAtTime(channelActive[ch] ? val * 0.65 : 0, audioCtx.currentTime, 0.18);
+      }
+      document.querySelectorAll('[data-toggle-ch]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const ch = btn.dataset.toggleCh;
+          ensureAudioCtx(); buildChannel(ch);
+          channelActive[ch] = !channelActive[ch];
+          btn.textContent = channelActive[ch] ? 'Tắt' : 'Bật';
+          btn.closest('.channel-card').classList.toggle('active', channelActive[ch]);
+          updateChGain(ch);
+          if (ch === 'lofi') {
+            if (channelActive.lofi) { triggerLofi(); clearInterval(lofiInterval); lofiInterval = setInterval(triggerLofi, 3400); }
+            else clearInterval(lofiInterval);
+          }
+        });
+      });
+      document.querySelectorAll('[data-vol-ch]').forEach(sl => {
+        sl.addEventListener('input', () => {
+          const ch = sl.dataset.volCh, v = parseInt(sl.value, 10);
+          document.getElementById(`volLabel-${ch}`).textContent = v + '%';
+          savedVols[ch] = v; saveJSON(K.audioVols, savedVols); updateChGain(ch);
+        });
+      });
+      document.getElementById('masterVolSlider').addEventListener('input', (e) => {
+        const v = parseInt(e.target.value, 10);
+        document.getElementById('masterVolLabel').textContent = v + '%';
+        saveJSON(K.masterVol, v);
+        if (masterGain && audioCtx) masterGain.gain.setTargetAtTime((v / 100) * 0.9, audioCtx.currentTime, 0.08);
+      });
+
+      function playBell() {
+        const ctx = ensureAudioCtx(); if (!ctx) return;
+        const now = ctx.currentTime;
+        [528, 1056, 1584].forEach((f, i) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = 'sine'; o.frequency.setValueAtTime(f, now);
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.exponentialRampToValueAtTime(i === 0 ? 0.22 : 0.08 / i, now + 0.03);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 3.2 - i * 0.5);
+          o.connect(g); g.connect(masterGain); o.start(now); o.stop(now + 3.4);
+        });
+      }
+      document.getElementById('testBellBtn').addEventListener('click', () => { playBell(); showToast('🔔 Chuông báo nhẹ kết thúc phiên nghỉ'); });
+
+      function updateTimerUI() {
+        const m = String(Math.floor(remainingSeconds / 60)).padStart(2, '0');
+        const s = String(remainingSeconds % 60).padStart(2, '0');
+        document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+        const pct = totalSeconds > 0 ? (totalSeconds - remainingSeconds) / totalSeconds : 0;
+        document.getElementById('timerProgress').style.width = (pct * 100) + '%';
+        document.getElementById('timerRingCircle').style.strokeDashoffset = (pct * RING_CIRC).toFixed(2);
+        if (timerRunning) {
+          const mod = (totalSeconds - remainingSeconds) % 10;
+          document.getElementById('breathCue').textContent = mod < 4 ? 'Hít vào chậm rãi (4s)...' : (mod < 6 ? 'Giữ nhẹ (2s)...' : 'Thở ra êm ái (4s)...');
+        }
+      }
+      function stopTimer(finished) {
+        timerRunning = false; clearInterval(timerId);
+        document.getElementById('playPauseBtn').textContent = '▶ Bắt đầu';
+        if (finished) {
+          playBell(); setCatMood('happy', false);
+          document.getElementById('breathCue').textContent = 'Hoàn thành phiên nghỉ rồi!';
+          showToast('🎉 Hoàn thành phiên nghỉ — chúc bạn nhẹ đầu!');
+        }
+      }
+      document.getElementById('playPauseBtn').addEventListener('click', () => {
+        ensureAudioCtx();
+        if (timerRunning) { stopTimer(false); document.getElementById('breathCue').textContent = 'Đang tạm dừng'; }
+        else {
+          if (remainingSeconds <= 0) remainingSeconds = totalSeconds;
+          timerRunning = true; document.getElementById('playPauseBtn').textContent = '⏸ Tạm dừng';
+          updateTimerUI();
+          timerId = setInterval(() => {
+            remainingSeconds--; updateTimerUI();
+            if (remainingSeconds <= 0) { remainingSeconds = 0; updateTimerUI(); stopTimer(true); }
+          }, 1000);
+        }
+      });
+      document.getElementById('resetTimerBtn').addEventListener('click', () => {
+        stopTimer(false); remainingSeconds = totalSeconds; updateTimerUI();
+        document.getElementById('breathCue').textContent = 'Hít vào 4s · Giữ 2s · Thở ra 4s';
+      });
+      document.querySelectorAll('.preset-btn').forEach(b => b.addEventListener('click', () => {
+        stopTimer(false);
+        document.querySelectorAll('.preset-btn').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        totalSeconds = parseInt(b.dataset.min, 10) * 60; remainingSeconds = totalSeconds; updateTimerUI();
+      }));
+
+      /* ===========================
+         PHẦN 3: CHỌN MÓN, FEATURED CARD & VOTE
+         =========================== */
+      function addVote(dishId) {
+        votes[dishId] = (votes[dishId] || 0) + 1;
+        saveJSON(K.votes, votes);
+        const dish = DISHES.find(d => d.id === dishId);
+        showToast(`Đã +1 Vote cho ${dish ? dish.name : 'món'}!`);
+        renderFeaturedCard();
+        renderCompactGrid();
+        renderLeaderboard();
+        renderMenuSection();
+      }
+
+      function getFilteredDishes() {
+        return DISHES.filter(d => {
+          const okB = filterBudget === 'all' || d.budget === filterBudget;
+          const okT = filterType === 'all' || d.group === filterType;
+          return okB && okT;
+        });
+      }
+
+      function renderFeaturedCard() {
+        const d = DISHES.find(x => x.id === selectedDishId) || DISHES[0];
+        const vCount = votes[d.id] || 0;
+        const missingSum = d.ingredients.reduce((sum, ing, idx) => {
+          return sum + (ingChecks[`${d.id}_${idx}`] ? 0 : ing.price);
+        }, 0);
+
+        document.getElementById('featuredCard').innerHTML = `
+          <div class="featured-top">
+            <div class="featured-media">
+              <div class="dish-art-frame" id="featuredArtFrame" title="Bấm để xem phóng to">${renderDishMedia(d.id)}</div>
+              <div class="featured-photo-actions">
+                <button type="button" class="btn-soft" id="changeDishPhotoBtn" style="min-height:36px;">📷 Đổi ảnh thật</button>
+                ${dishPhotos[d.id] ? `<button type="button" class="btn-soft" id="resetDishPhotoBtn" style="min-height:36px;">↩ Về hình SVG</button>` : ''}
+              </div>
+            </div>
+            <div class="featured-body">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                <div>
+                  <h3 class="featured-title">${d.name}</h3>
+                  <div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:4px;">
+                    <span class="badge">${d.groupLabel}</span>
+                    <span class="badge badge-warm">${d.tag}</span>
+                    <span class="badge">⏱ ~${d.prepMin} phút</span>
+                  </div>
+                </div>
+                <span class="featured-price">${formatVND(d.price)}</span>
+              </div>
+              <p style="font-size:0.86rem; color:var(--text-sub); margin-top:8px;">${d.desc}</p>
+              <div style="font-size:0.81rem; background:var(--olive-soft); color:var(--olive-dark); padding:8px 11px; border-radius:12px; margin-top:8px;">
+                <strong>Mẹo combo đi kèm:</strong> ${d.combo}
+              </div>
+
+              <div class="ing-list">
+                <div style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:700; color:var(--text-sub);">
+                  <span>Checklist nguyên liệu (tick món đã có sẵn)</span>
+                  <span style="color:var(--terracotta);">Cần mua: ${formatVND(missingSum)}</span>
+                </div>
+                ${d.ingredients.map((ing, idx) => {
+                  const ck = !!ingChecks[`${d.id}_${idx}`];
+                  return `
+                    <label class="ing-item ${ck ? 'have' : ''}">
+                      <span class="ing-left">
+                        <input type="checkbox" data-ing-key="${d.id}_${idx}" ${ck ? 'checked' : ''} />
+                        <span>${ing.name}</span>
+                      </span>
+                      <span style="font-weight:600;">${formatVND(ing.price)}</span>
+                    </label>
+                  `;
+                }).join('')}
+              </div>
+
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+                <button type="button" class="btn-terracotta" id="featuredVoteBtn" style="flex:1; min-height:42px;">👍 Vote +1 (${vCount})</button>
+                <button type="button" class="btn-outline" id="goToMenuBtn" style="min-height:42px;">Xem trong Menu tổng</button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('featuredArtFrame').addEventListener('click', () => openDishModal(d.id));
+        document.getElementById('featuredVoteBtn').addEventListener('click', () => addVote(d.id));
+        document.getElementById('goToMenuBtn').addEventListener('click', () => document.getElementById('menu-tong').scrollIntoView({ behavior: 'smooth' }));
+        document.getElementById('changeDishPhotoBtn').addEventListener('click', () => {
+          uploadTargetDishId = d.id;
+          document.getElementById('dishPhotoInput').click();
+        });
+        const rBtn = document.getElementById('resetDishPhotoBtn');
+        if (rBtn) rBtn.addEventListener('click', () => {
+          delete dishPhotos[d.id];
+          saveJSON(K.dishPhotos, dishPhotos);
+          renderAllDishViews();
+          showToast('Đã khôi phục hình minh họa SVG gốc.');
+        });
+        document.querySelectorAll('[data-ing-key]').forEach(chk => {
+          chk.addEventListener('change', () => {
+            ingChecks[chk.dataset.ingKey] = chk.checked;
+            saveJSON(K.ingChecks, ingChecks);
+            renderFeaturedCard();
+          });
+        });
+      }
+
+      document.getElementById('dishPhotoInput').addEventListener('change', (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f || !uploadTargetDishId) return;
+        compressImageFile(f, 480, (dataUrl) => {
+          dishPhotos[uploadTargetDishId] = dataUrl;
+          if (saveJSON(K.dishPhotos, dishPhotos)) {
+            renderAllDishViews();
+            showToast('Đã thay ảnh thật cho món ăn!');
+          } else showToast('Bộ nhớ đầy, chưa lưu được ảnh.');
+        });
+        e.target.value = '';
+      });
+
+      function renderCompactGrid() {
+        const list = getFilteredDishes();
+        document.getElementById('filteredCountBadge').textContent = `${list.length} món`;
+        const grid = document.getElementById('compactGrid');
+        if (!list.length) {
+          grid.innerHTML = `<div class="card" style="grid-column:1/-1; text-align:center; font-size:0.86rem; color:var(--text-sub);">Không có món khớp bộ lọc — thử đổi bộ lọc nhé!</div>`;
+          return;
+        }
+        grid.innerHTML = list.map(d => `
+          <article class="compact-card ${d.id === selectedDishId ? 'selected' : ''}" id="cc-${d.id}">
+            <div class="dish-art-frame" style="border:none; border-radius:0;" data-open-modal="${d.id}">${renderDishMedia(d.id)}</div>
+            <div class="compact-body">
+              <div class="compact-name">${d.name}</div>
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="compact-price">${formatVND(d.price)}</span>
+                <span style="font-size:0.72rem; color:var(--text-sub);">${votes[d.id] || 0} vote</span>
+              </div>
+              <div class="compact-actions">
+                <button type="button" class="mini-btn olive" data-pick-dish="${d.id}">Chọn</button>
+                <button type="button" class="mini-btn" data-vote-dish="${d.id}">+1 Vote</button>
+              </div>
+            </div>
+          </article>
+        `).join('');
+
+        grid.querySelectorAll('[data-open-modal]').forEach(el => el.addEventListener('click', () => openDishModal(el.dataset.openModal)));
+        grid.querySelectorAll('[data-pick-dish]').forEach(b => b.addEventListener('click', () => {
+          selectedDishId = b.dataset.pickDish;
+          renderFeaturedCard();
+          renderCompactGrid();
+          document.getElementById('featuredCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }));
+        grid.querySelectorAll('[data-vote-dish]').forEach(b => b.addEventListener('click', () => addVote(b.dataset.voteDish)));
+      }
+
+      function renderLeaderboard() {
+        const top3 = [...DISHES]
+          .map(d => ({ name: d.name, v: votes[d.id] || 0 }))
+          .sort((a, b) => b.v - a.v)
+          .slice(0, 3);
+        document.getElementById('top3Leaderboard').innerHTML = top3.map((x, i) => `
+          <div class="rank-row">
+            <span>${i === 0 ? '🥇' : i === 1 ? '🥈' : '🥉'} ${x.name}</span>
+            <strong style="color:var(--olive-dark);">${x.v} phiếu</strong>
+          </div>
+        `).join('');
+
+        const histEl = document.getElementById('voteHistoryList');
+        histEl.innerHTML = voteHistory.length
+          ? voteHistory.slice(0, 5).map(h => `
+              <div class="history-item"><strong>${h.voter}</strong> bình chọn: ${h.dish} <span style="color:var(--text-sub); font-size:0.72rem;">(${h.time})</span></div>
+            `).join('')
+          : `<p style="font-size:0.8rem; color:var(--text-sub);">Chưa có lịch sử gửi bình chọn.</p>`;
+      }
+
+      // 4 nút mood
+      document.querySelectorAll('.dish-mood-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.dish-mood-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const m = btn.dataset.dmood;
+          const match = DISHES.find(d => d.mood === m) || DISHES[0];
+          selectedDishId = match.id;
+          renderFeaturedCard();
+          renderCompactGrid();
+        });
+      });
+
+      document.querySelectorAll('#budgetFilters .chip').forEach(b => b.addEventListener('click', () => {
+        document.querySelectorAll('#budgetFilters .chip').forEach(x => x.classList.remove('active'));
+        b.classList.add('active'); filterBudget = b.dataset.budget; renderCompactGrid();
+      }));
+      document.querySelectorAll('#typeFilters .chip').forEach(b => b.addEventListener('click', () => {
+        document.querySelectorAll('#typeFilters .chip').forEach(x => x.classList.remove('active'));
+        b.classList.add('active'); filterType = b.dataset.type; renderCompactGrid();
+      }));
+
+      document.getElementById('spinBtn').addEventListener('click', () => {
+        const list = getFilteredDishes();
+        if (!list.length) return showToast('Không có món khớp bộ lọc!');
+        const btn = document.getElementById('spinBtn'); btn.disabled = true;
+        let ticks = 0;
+        const iv = setInterval(() => {
+          document.querySelectorAll('.compact-card').forEach(c => c.classList.remove('spinning'));
+          const rand = list[Math.floor(Math.random() * list.length)];
+          const el = document.getElementById(`cc-${rand.id}`);
+          if (el) el.classList.add('spinning');
+          if (++ticks >= 12) {
+            clearInterval(iv);
+            document.querySelectorAll('.compact-card').forEach(c => c.classList.remove('spinning'));
+            selectedDishId = rand.id;
+            renderFeaturedCard(); renderCompactGrid();
+            showToast(`🎲 Chốt món: ${rand.name} (${formatVND(rand.price)})`);
+            document.getElementById('featuredCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            btn.disabled = false;
+          }
+        }, 90);
+      });
+
+      document.getElementById('submitVoteBtn').addEventListener('click', () => {
+        const d = DISHES.find(x => x.id === selectedDishId) || DISHES[0];
+        const voter = document.getElementById('voterNameInput').value.trim() || 'Bạn ẩn danh';
+        const time = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ' ' + new Date().toLocaleDateString('vi-VN');
+        voteHistory.unshift({ voter, dish: d.name, time });
+        voteHistory = voteHistory.slice(0, 12);
+        saveJSON(K.voteHistory, voteHistory);
+        addVote(d.id);
+      });
+      document.getElementById('copyVoteBtn').addEventListener('click', () => {
+        const top = [...DISHES].map(d => ({ name: d.name, v: votes[d.id] || 0 })).sort((a, b) => b.v - a.v).slice(0, 5);
+        copyText('Top bình chọn Hôm nay ăn gì:\n' + top.map((x, i) => `${i + 1}. ${x.name}: ${x.v} phiếu`).join('\n'), 'Đã sao chép kết quả vote!');
+      });
+
+      document.getElementById('askResetVotesBtn').addEventListener('click', () => document.getElementById('confirmResetVotesBox').classList.add('show'));
+      document.getElementById('cancelResetVotesBtn').addEventListener('click', () => document.getElementById('confirmResetVotesBox').classList.remove('show'));
+      document.getElementById('confirmResetVotesBtn').addEventListener('click', () => {
+        votes = { 'com-trung-ca-chua': 1, 'com-suon-nuong': 0, 'mi-goi-trung': 0 };
+        saveJSON(K.votes, votes);
+        document.getElementById('confirmResetVotesBox').classList.remove('show');
+        renderAllDishViews(); showToast('Đã đặt lại số phiếu vote.');
+      });
+
+      // Ghi chú nhanh
+      const quickNoteInput = document.getElementById('quickNoteInput');
+      quickNoteInput.value = loadJSON(K.quickNote, '');
+      let nTimer = null;
+      quickNoteInput.addEventListener('input', () => {
+        document.getElementById('noteSavedStatus').textContent = 'Đang lưu...';
+        clearTimeout(nTimer);
+        nTimer = setTimeout(() => { saveJSON(K.quickNote, quickNoteInput.value); document.getElementById('noteSavedStatus').textContent = 'Đã lưu tự động'; }, 250);
+      });
+      document.querySelectorAll('[data-note-tag]').forEach(b => b.addEventListener('click', () => {
+        const cur = quickNoteInput.value.trim();
+        quickNoteInput.value = cur ? `${cur}, ${b.dataset.noteTag}` : b.dataset.noteTag;
+        saveJSON(K.quickNote, quickNoteInput.value);
+      }));
+
+      /* ===========================
+         PHẦN 4: MENU TỔNG (#menu-tong)
+         =========================== */
+      function renderMenuSection() {
+        const q = removeVN(document.getElementById('menuSearchInput').value.trim());
+        const sortBy = document.getElementById('menuSortSelect').value;
+
+        let list = DISHES.filter(d => {
+          if (!q) return true;
+          const hay = removeVN(`${d.name} ${d.desc} ${d.combo} ${d.groupLabel} ${d.ingredients.map(i => i.name).join(' ')}`);
+          return hay.includes(q);
+        });
+
+        if (sortBy === 'price_asc') list.sort((a, b) => a.price - b.price);
+        else if (sortBy === 'votes_desc') list.sort((a, b) => (votes[b.id] || 0) - (votes[a.id] || 0));
+        else if (sortBy === 'prep_asc') list.sort((a, b) => a.prepMin - b.prepMin);
+
+        const minP = list.length ? Math.min(...list.map(x => x.price)) : 0;
+        const maxP = list.length ? Math.max(...list.map(x => x.price)) : 0;
+        document.getElementById('menuMetaText').textContent = list.length
+          ? `Đang hiện ${list.length}/12 món · Khoảng giá ${minP / 1000}k – ${maxP / 1000}k`
+          : 'Không tìm thấy món phù hợp';
+
+        const area = document.getElementById('menuContentArea');
+        if (!list.length) {
+          area.innerHTML = `<div style="text-align:center; padding:24px 12px; color:var(--text-sub); font-size:0.88rem;">Không tìm thấy món ăn nào cho từ khóa này.</div>`;
+        } else if (menuViewMode === 'gallery') {
+          area.innerHTML = `<div class="menu-gallery">${list.map(d => `
+            <article class="compact-card" id="mg-${d.id}">
+              <div class="dish-art-frame" style="border:none; border-radius:0;" data-open-modal="${d.id}">${renderDishMedia(d.id)}</div>
+              <div class="compact-body">
+                <div class="compact-name">${d.num}. ${d.name}</div>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span class="compact-price">${formatVND(d.price)}</span>
+                  <span style="font-size:0.72rem; color:var(--text-sub);">${votes[d.id] || 0} vote</span>
+                </div>
+                <div class="compact-actions">
+                  <button type="button" class="mini-btn olive" data-menu-pick="${d.id}">Xem món</button>
+                  <button type="button" class="mini-btn" data-menu-vote="${d.id}">+1 Vote</button>
+                </div>
+              </div>
+            </article>
+          `).join('')}</div>`;
+        } else {
+          const rowHTML = (d) => `
+            <div class="menu-row">
+              <div class="menu-thumb" data-open-modal="${d.id}" title="Bấm xem phóng to">${renderDishMedia(d.id)}</div>
+              <div class="menu-info">
+                <div class="menu-title-line">
+                  <span class="menu-num">${d.num}</span>
+                  <span class="menu-name">${d.name}</span>
+                  <span class="menu-dots"></span>
+                  <span class="menu-price">${formatVND(d.price)}</span>
+                </div>
+                <div class="menu-sub">${d.tag} · ~${d.prepMin}p · Combo: ${d.combo}</div>
+                <div class="menu-row-actions">
+                  <span class="food-tag" style="background:var(--olive-soft); color:var(--olive-dark);">${d.budget === 'low' ? '≤ 35k' : '36k–50k'}</span>
+                  <span style="font-size:0.74rem; color:var(--text-sub); font-weight:600;">${votes[d.id] || 0} vote</span>
+                  <button type="button" class="btn-soft" style="min-height:30px; padding:3px 9px; font-size:0.72rem;" data-menu-vote="${d.id}">+1 Vote</button>
+                  <button type="button" class="btn-soft" style="min-height:30px; padding:3px 9px; font-size:0.72rem;" data-menu-pick="${d.id}">Xem món</button>
+                </div>
+              </div>
+            </div>
+          `;
+
+          if (sortBy === 'group') {
+            const groups = [
+              { key: 'com', title: '🍚 Cơm nóng chắc bụng' },
+              { key: 'bunmi', title: '🍜 Bún · Mì · Cháo ấm bụng' },
+              { key: 'nhanh', title: '🥗 Nhanh gọn & Nhẹ nhàng' }
+            ];
+            area.innerHTML = groups.map(g => {
+              const items = list.filter(x => x.group === g.key);
+              if (!items.length) return '';
+              return `<div class="menu-group-header"><span>${g.title}</span><span style="font-size:0.76rem; font-weight:600;">${items.length} món</span></div>${items.map(rowHTML).join('')}`;
+            }).join('');
+          } else {
+            area.innerHTML = list.map(rowHTML).join('');
+          }
+        }
+
+        area.querySelectorAll('[data-open-modal]').forEach(el => el.addEventListener('click', () => openDishModal(el.dataset.openModal)));
+        area.querySelectorAll('[data-menu-vote]').forEach(b => b.addEventListener('click', () => addVote(b.dataset.menuVote)));
+        area.querySelectorAll('[data-menu-pick]').forEach(b => b.addEventListener('click', () => {
+          selectedDishId = b.dataset.menuPick;
+          renderFeaturedCard(); renderCompactGrid();
+          document.getElementById('featuredCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }));
+
+        // Khung tóm tắt tự tính từ mảng DISHES
+        const cheapest = Math.min(...DISHES.map(d => d.price));
+        const avg = Math.round(DISHES.reduce((s, d) => s + d.price, 0) / DISHES.length / 1000) * 1000;
+        const leader = [...DISHES].sort((a, b) => (votes[b.id] || 0) - (votes[a.id] || 0))[0];
+        document.getElementById('menuSummaryBox').innerHTML = `
+          <div class="summary-stat"><strong>${leader.name}</strong><span>Dẫn đầu (${votes[leader.id] || 0} vote)</span></div>
+          <div class="summary-stat"><strong>${formatVND(cheapest)}</strong><span>Món rẻ nhất</span></div>
+          <div class="summary-stat"><strong>~${formatVND(avg)}</strong><span>Giá trung bình 12 món</span></div>
+        `;
+      }
+
+      document.getElementById('menuSearchInput').addEventListener('input', renderMenuSection);
+      document.getElementById('menuSortSelect').addEventListener('change', renderMenuSection);
+      document.querySelectorAll('[data-menu-view]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.menuView === menuViewMode);
+        btn.addEventListener('click', () => {
+          menuViewMode = btn.dataset.menuView;
+          saveJSON(K.menuView, menuViewMode);
+          document.querySelectorAll('[data-menu-view]').forEach(b => b.classList.toggle('active', b.dataset.menuView === menuViewMode));
+          renderMenuSection();
+        });
+      });
+
+      document.getElementById('copyFullMenuBtn').addEventListener('click', () => {
+        const text = 'MENU TỔNG — HÔM NAY ĂN GÌ (12 MÓN):\n' + DISHES.map(d => `${d.num}. ${d.name} — ${formatVND(d.price)} (${d.tag})`).join('\n') + '\n* Giá tham khảo, kiểm tra lại trước khi chốt.';
+        copyText(text, 'Đã sao chép toàn bộ thực đơn 12 món!');
+      });
+
+      /* ===========================
+         MODAL XEM CHI TIẾT MÓN
+         =========================== */
+      const dishModal = document.getElementById('dishModal');
+      function openDishModal(dishId) {
+        const d = DISHES.find(x => x.id === dishId);
+        if (!d) return;
+        document.getElementById('modalDishContent').innerHTML = `
+          <div class="dish-art-frame" style="cursor:default; margin-bottom:12px;">${renderDishMedia(d.id)}</div>
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+            <h3 id="modalDishTitle" style="font-size:1.3rem;">${d.num}. ${d.name}</h3>
+            <span class="featured-price">${formatVND(d.price)}</span>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin:6px 0 10px;">
+            <span class="badge">${d.groupLabel}</span>
+            <span class="badge badge-warm">${d.tag}</span>
+            <span class="badge">⏱ ~${d.prepMin} phút</span>
+          </div>
+          <p style="font-size:0.88rem; color:var(--text-sub);">${d.desc}</p>
+          <div style="margin-top:10px; padding:10px 12px; background:var(--bg); border-radius:12px; font-size:0.83rem;">
+            <strong>Nguyên liệu gợi ý:</strong> ${d.ingredients.map(i => i.name).join(', ')}
+          </div>
+          <div style="margin-top:8px; padding:10px 12px; background:var(--olive-soft); color:var(--olive-dark); border-radius:12px; font-size:0.83rem;">
+            <strong>Mẹo combo:</strong> ${d.combo}
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:14px;">
+            <button type="button" class="btn-primary" id="modalPickBtn" style="flex:1;">Chọn làm món hôm nay</button>
+            <button type="button" class="btn-terracotta" id="modalVoteBtn">+1 Vote (${votes[d.id] || 0})</button>
+            <button type="button" class="btn-soft" id="modalPhotoBtn">📷 Đổi ảnh thật</button>
+          </div>
+        `;
+        dishModal.classList.add('open');
+        document.getElementById('modalPickBtn').addEventListener('click', () => {
+          selectedDishId = d.id; renderFeaturedCard(); renderCompactGrid();
+          dishModal.classList.remove('open');
+          document.getElementById('featuredCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+        document.getElementById('modalVoteBtn').addEventListener('click', () => {
+          addVote(d.id);
+          document.getElementById('modalVoteBtn').textContent = `+1 Vote (${votes[d.id] || 0})`;
+        });
+        document.getElementById('modalPhotoBtn').addEventListener('click', () => {
+          uploadTargetDishId = d.id;
+          document.getElementById('dishPhotoInput').click();
+          dishModal.classList.remove('open');
+        });
+      }
+      document.getElementById('closeModalBtn').addEventListener('click', () => dishModal.classList.remove('open'));
+      dishModal.addEventListener('click', (e) => { if (e.target === dishModal) dishModal.classList.remove('open'); });
+
+      function renderAllDishViews() {
+        renderFeaturedCard();
+        renderCompactGrid();
+        renderLeaderboard();
+        renderMenuSection();
+      }
+      renderAllDishViews();
+
+      /* ===========================
+         PHẦN 5: CHECKLIST 3 PHÚT RESET ĐẦU
+         =========================== */
+      const RESET_STEPS = [
+        { id: 's1', title: 'Uống 1 ngụm nước ấm', desc: 'Làm dịu cổ họng và đánh thức nhẹ cơ thể.' },
+        { id: 's2', title: 'Thả lỏng vai & giãn cổ', desc: 'Xoay chậm vai và nghiêng nhẹ cổ sang hai bên.' },
+        { id: 's3', title: 'Nhìn xa 20 giây', desc: 'Phóng tầm mắt ra xa giúp mắt nghỉ khỏi màn hình.' },
+        { id: 's4', title: 'Hít thở sâu 3 nhịp', desc: 'Hít vào chậm rãi bằng mũi, thở ra nhẹ bằng miệng.' },
+        { id: 's5', title: 'Đứng dậy vươn vai', desc: 'Duỗi thẳng lưng, hít sâu và thả tay tự nhiên.' },
+        { id: 's6', title: 'Đặt điện thoại úp xuống 30s', desc: 'Tạm gác thông báo để đầu óc thực sự lắng lại.' }
+      ];
+      let resetChecks = loadJSON(K.resetChecks, {});
+      function renderResetChecklist() {
+        let done = 0;
+        const el = document.getElementById('resetChecklist');
+        el.innerHTML = RESET_STEPS.map(s => {
+          const ck = !!resetChecks[s.id]; if (ck) done++;
+          return `<label class="check-item ${ck ? 'done' : ''}"><input type="checkbox" data-rst="${s.id}" ${ck ? 'checked' : ''} /><div class="check-body"><div class="check-title"><span>${s.title}</span></div><div class="check-desc">${s.desc}</div></div></label>`;
+        }).join('');
+        const pct = Math.round((done / RESET_STEPS.length) * 100);
+        document.getElementById('resetCountBadge').textContent = `${done}/${RESET_STEPS.length} bước`;
+        document.getElementById('resetStatusText').textContent = `Hoàn thành ${pct}% (${done}/${RESET_STEPS.length} bước)`;
+        document.getElementById('resetProgressFill').style.width = pct + '%';
+        document.getElementById('resetDoneBanner').classList.toggle('show', done === RESET_STEPS.length);
+        el.querySelectorAll('input').forEach(chk => chk.addEventListener('change', () => {
+          resetChecks[chk.dataset.rst] = chk.checked; saveJSON(K.resetChecks, resetChecks); renderResetChecklist();
+        }));
+      }
+      document.getElementById('resetChecklistBtn').addEventListener('click', () => { resetChecks = {}; saveJSON(K.resetChecks, resetChecks); renderResetChecklist(); });
+      renderResetChecklist();
+
+      /* ===========================
+         PHẦN 6: MÃ QR THẬT & CẢNH BÁO
+         =========================== */
+      const qrContainer = document.getElementById('qrContainer');
+      const qrUrlInput = document.getElementById('qrUrlInput');
+      const envAlertBox = document.getElementById('envAlertBox');
+
+      function isInternalUrl(urlStr) {
+        if (!urlStr) return true;
+        const l = urlStr.trim().toLowerCase();
+        if (l.startsWith('blob:') || l.startsWith('file:') || l.startsWith('data:') || l.startsWith('about:') || !/^https?:\/\//i.test(l)) return true;
+        try {
+          const h = new URL(urlStr).hostname.toLowerCase();
+          return h === 'localhost' || h === '127.0.0.1' || h === '::1';
+        } catch (e) { return true; }
+      }
+
+      let activeQrUrl = loadJSON(K.qrCustomUrl, window.location.href);
+      qrUrlInput.value = activeQrUrl;
+
+      function renderQR(url) {
+        const internal = isInternalUrl(url);
+        envAlertBox.classList.toggle('ok', !internal);
+        envAlertBox.innerHTML = internal
+          ? `<strong>⚠️ Cảnh báo môi trường nội bộ:</strong> Đường dẫn hiện tại (<code>blob:</code>, <code>file:</code>, <code>localhost</code>...) không thể mở trực tiếp từ camera điện thoại. Hãy dán URL công khai (<code>https://...</code> sau khi deploy) vào ô bên dưới trước khi chia sẻ mã QR.`
+          : `<strong>✅ Sẵn sàng quét:</strong> Mã QR đang trỏ tới liên kết công khai hợp lệ, sẵn sàng quét bằng camera điện thoại!`;
+        qrContainer.innerHTML = '';
+        if (typeof window.QRCode !== 'function') {
+          qrContainer.innerHTML = `<div style="font-size:0.82rem; color:var(--text-sub); text-align:center;">Chưa tải được thư viện <code>qrcode.js</code> (có thể đang offline).</div>`;
+          return;
+        }
+        try {
+          new window.QRCode(qrContainer, { text: url, width: 180, height: 180, colorDark: '#3E3228', colorLight: '#FFFFFF', correctLevel: window.QRCode.CorrectLevel.M });
+        } catch (e) {}
+      }
+
+      document.getElementById('updateQrBtn').addEventListener('click', () => {
+        const v = qrUrlInput.value.trim(); if (!v) return showToast('Vui lòng nhập URL.');
+        activeQrUrl = v; saveJSON(K.qrCustomUrl, v); renderQR(v); showToast('Đã cập nhật mã QR!');
+      });
+      document.getElementById('useCurrentUrlBtn').addEventListener('click', () => {
+        activeQrUrl = window.location.href; qrUrlInput.value = activeQrUrl; saveJSON(K.qrCustomUrl, activeQrUrl); renderQR(activeQrUrl);
+      });
+      document.getElementById('copyQrLinkBtn').addEventListener('click', () => copyText(activeQrUrl, 'Đã sao chép liên kết!'));
+      document.getElementById('downloadQrBtn').addEventListener('click', () => {
+        const c = qrContainer.querySelector('canvas'), i = qrContainer.querySelector('img');
+        const src = c ? c.toDataURL('image/png') : (i ? i.src : '');
+        if (!src) return showToast('Chưa có ảnh QR để tải.');
+        const a = document.createElement('a'); a.href = src; a.download = 'ma-qr-hom-nay-an-gi.png'; a.click();
+      });
+      window.addEventListener('load', () => renderQR(activeQrUrl));
+
+      // Xóa toàn bộ dữ liệu
+      document.getElementById('showResetAllBtn').addEventListener('click', () => document.getElementById('confirmResetAllBox').classList.add('show'));
+      document.getElementById('cancelResetAllBtn').addEventListener('click', () => document.getElementById('confirmResetAllBox').classList.remove('show'));
+      document.getElementById('confirmResetAllBtn').addEventListener('click', () => {
+        Object.values(K).forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+        window.location.reload();
+      });
+
+      // Active nav on scroll
+      const secs = ['meo-mo', 'nhac-reset', 'chon-mon', 'menu-tong', 'reset-dau', 'ma-qr'];
+      const pills = document.querySelectorAll('.nav-pill');
+      window.addEventListener('scroll', () => {
+        const y = window.scrollY; let cur = 'meo-mo';
+        secs.forEach(id => { const el = document.getElementById(id); if (el && y >= el.offsetTop - 160) cur = id; });
+        pills.forEach(p => p.classList.toggle('active', p.dataset.sec === cur));
+      }, { passive: true });
+    })();
+  </script>
+</body>
+</html>
